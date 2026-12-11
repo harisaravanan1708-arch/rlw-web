@@ -1,6 +1,6 @@
 /**
- * Brand + business configuration for Raja Lining Works.
- * ⚠️ Contact details below are PLACEHOLDERS — replace with the studio's real values before going live.
+ * Brand, catalogue and enquiry configuration for Raja Lining Works.
+ * ⚠️ Contact details in STUDIO are PLACEHOLDERS — replace with the studio's real values before going live.
  */
 
 export const STUDIO = {
@@ -20,15 +20,17 @@ export const STUDIO = {
   address: 'Studio visits by appointment',
 } as const
 
+/* ------------------------------------------------------------------ */
+/* Leather finishes (hero configurator + 3D materials)                 */
+/* ------------------------------------------------------------------ */
+
 export type FinishId = 'tan' | 'obsidian' | 'emerald'
 
 export interface Finish {
   id: FinishId
   label: string
   swatch: string
-  /** Main leather base colour (sRGB hex). */
   leather: string
-  /** Quilted insert panels. */
   insert: string
   sheen: string
   stitch: string
@@ -48,7 +50,7 @@ export const FINISHES: Record<FinishId, Finish> = {
   },
   obsidian: {
     id: 'obsidian',
-    label: 'Obsidian Black',
+    label: 'Obsidian Carbon',
     swatch: '#18181b',
     leather: '#121215',
     insert: '#1c1c21',
@@ -70,71 +72,157 @@ export const FINISHES: Record<FinishId, Finish> = {
 
 export const FINISH_ORDER: FinishId[] = ['tan', 'obsidian', 'emerald']
 
-export type PackageId = 'essential' | 'executive' | 'flagship'
+/* ------------------------------------------------------------------ */
+/* Studio packages — real RLW kit prices                               */
+/* ------------------------------------------------------------------ */
+
+/** Cabin zones the 3D stage can focus. */
+export type ZoneId = 'roof' | 'seats-floor' | 'doors' | 'full-cabin' | 'pillars' | 'cockpit'
+
+export type PackageId =
+  | 'roof-lining'
+  | 'seat-floor'
+  | 'door-damping'
+  | 'sedan-makeover'
+  | 'pillar-trim'
+  | 'dash-steering'
 
 export interface StudioPackage {
   id: PackageId
   index: string
   name: string
-  tier: string
-  summary: string
-  inclusions: string[]
-  idealFor: string
-  /** Service focus pre-selected in the quote builder. */
-  service: ServiceFocus
+  /** Short label for chips, marquee, quote pills. */
+  short: string
+  zone: ZoneId
+  zoneLabel: string
+  /** Kit price in INR. */
+  price: number
+  items: number
+  highlights: string[]
+  /** Stored as `service_focus` on enquiries. */
+  focus: string
+  flagship?: boolean
 }
 
 export const PACKAGES: StudioPackage[] = [
   {
-    id: 'essential',
+    id: 'roof-lining',
     index: '01',
-    name: 'Essential Protection Kit',
-    tier: 'Daily Driver',
-    summary: 'Tailored protection that looks factory-fitted, built for daily wear and spills.',
-    inclusions: ['Custom-fit seat covers', '7D diamond-quilt floor mats', 'Hand-stitched steering wrap'],
-    idealFor: 'New cars & daily commuters',
-    service: 'Seat Lining',
-  },
-  {
-    id: 'executive',
-    index: '02',
-    name: 'Executive Studio Package',
-    tier: 'Most Requested',
-    summary: 'A full Nappa re-line with matching door pads and a quieter, more composed cabin.',
-    inclusions: ['Full Nappa seat lining', 'Matching door pad inserts', '2-layer acoustic damping'],
-    idealFor: 'Sedans & chauffeur-driven cabins',
-    service: 'Full Interior',
-  },
-  {
-    id: 'flagship',
-    index: '03',
-    name: 'Bespoke Flagship Build',
-    tier: 'Signature',
-    summary: 'A ground-up cabin restoration: every surface re-specified, lit and finished by hand.',
-    inclusions: [
-      'Full cabin restoration',
-      'Alcantara roof liner',
-      'Ambient cockpit lighting',
-      'Custom accessories suite',
+    name: 'Full Car Roof Lining Package',
+    short: 'Roof Lining',
+    zone: 'roof',
+    zoneLabel: 'Roof Liner',
+    price: 3940,
+    items: 4,
+    highlights: [
+      'Headliner fabric replacement',
+      'High-temp adhesive bonding',
+      'Dome light & sun-visor trim alignment',
     ],
-    idealFor: 'Enthusiast & flagship builds',
-    service: 'Full Interior',
+    focus: 'Roof Lining',
+  },
+  {
+    id: 'seat-floor',
+    index: '02',
+    name: 'Complete 5-Seater PU Seat & Floor Package',
+    short: 'Seats & Floor',
+    zone: 'seats-floor',
+    zoneLabel: 'Seats + Floor Pan',
+    price: 11250,
+    items: 3,
+    highlights: [
+      'Custom-tailored PU leather seat upholstery',
+      'High-density bolster foam reinforcement',
+      'Full cabin 7D / laminated floor lining',
+    ],
+    focus: 'Seats & Flooring',
+    flagship: true,
+  },
+  {
+    id: 'door-damping',
+    index: '03',
+    name: '4-Door Sound Damping & Trim Kit',
+    short: 'Door Damping',
+    zone: 'doors',
+    zoneLabel: '4-Door Panels',
+    price: 5030,
+    items: 4,
+    highlights: [
+      'Multi-layer butyl damping sheets, all 4 doors',
+      'Rattle elimination',
+      'Leatherette door pad inserts',
+    ],
+    focus: 'Sound Damping & Door Trim',
+  },
+  {
+    id: 'sedan-makeover',
+    index: '04',
+    name: 'Sedan Interior Makeover Kit',
+    short: 'Sedan Makeover',
+    zone: 'full-cabin',
+    zoneLabel: 'Full Cabin',
+    price: 4210,
+    items: 4,
+    highlights: [
+      'Coordinated seat refresh',
+      'Floor protection',
+      'Console trim detailing',
+      'Cabin finish restoration, tailored for sedans',
+    ],
+    focus: 'Interior Makeover',
+  },
+  {
+    id: 'pillar-trim',
+    index: '05',
+    name: 'Roof Beading & Pillar Trim Kit',
+    short: 'Pillars & Beading',
+    zone: 'pillars',
+    zoneLabel: 'A / B / C Pillars',
+    price: 1810,
+    items: 3,
+    highlights: [
+      'A/B/C pillar fabric re-wrapping',
+      'OEM-fit rubber roof beading channels',
+      'Wind-noise seal restoration',
+    ],
+    focus: 'Pillars & Beading',
+  },
+  {
+    id: 'dash-steering',
+    index: '06',
+    name: 'Premium Dashboard & Steering Care Kit',
+    short: 'Dash & Steering',
+    zone: 'cockpit',
+    zoneLabel: 'Cockpit',
+    price: 1840,
+    items: 3,
+    highlights: ['Hand-stitched steering wheel wrap', 'UV-shield dashboard conditioning', 'Trim protection'],
+    focus: 'Dashboard & Steering',
   },
 ]
 
+export const PRICE_FOOTNOTE = 'Starting kit price. Final quote varies by vehicle model.'
+
+const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
+export const formatINR = (n: number) => `₹${inr.format(n)}`
+
+export const getPackage = (id: PackageId | null | undefined) => PACKAGES.find((p) => p.id === id)
+export const packageLabel = (p: StudioPackage) => `${p.name} (${formatINR(p.price)})`
+
+/* ------------------------------------------------------------------ */
+/* Quote builder                                                       */
+/* ------------------------------------------------------------------ */
+
 export const SEGMENTS = ['Hatchback', 'Sedan', 'Compact SUV', 'Full-Size SUV / MPV'] as const
-export const SERVICES = ['Seat Lining', 'Full Interior', 'Flooring & Damping', 'Accessories'] as const
-export const QUOTE_FINISHES = ['Tan Copper', 'Obsidian Black', 'Forest Emerald', 'Dual-Tone'] as const
+export const QUOTE_FINISHES = ['Tan Copper', 'Obsidian Carbon', 'Forest Emerald', 'Dual-Tone'] as const
 
 export type Segment = (typeof SEGMENTS)[number]
-export type ServiceFocus = (typeof SERVICES)[number]
 export type QuoteFinish = (typeof QUOTE_FINISHES)[number]
 
 export interface QuoteState {
-  segment: Segment
-  service: ServiceFocus
-  finish: QuoteFinish
   packageId: PackageId | null
+  segment: Segment
+  finish: QuoteFinish
 }
 
 export const NAV_LINKS = [
@@ -147,18 +235,28 @@ export const NAV_LINKS = [
 
 export const FINISH_TO_QUOTE: Record<FinishId, QuoteFinish> = {
   tan: 'Tan Copper',
-  obsidian: 'Obsidian Black',
+  obsidian: 'Obsidian Carbon',
   emerald: 'Forest Emerald',
 }
 
-/** Short code for the configured spec, e.g. RLW-SED-FI-TC. */
+const ZONE_CODE: Record<ZoneId, string> = {
+  roof: 'RF',
+  'seats-floor': 'SF',
+  doors: 'DR',
+  'full-cabin': 'FC',
+  pillars: 'PL',
+  cockpit: 'CP',
+}
+
+/** Short code for the configured spec, e.g. RLW-SF-SED-TC. */
 export function specCode(q: QuoteState): string {
   const abbr = (s: string) => {
     const words = s.replace(/[^A-Za-z /-]/g, '').split(/[\s/&-]+/).filter(Boolean)
     const code = words.length === 1 ? words[0].slice(0, 3) : words.map((w) => w[0]).join('')
     return code.toUpperCase().slice(0, 3)
   }
-  return ['RLW', abbr(q.segment), abbr(q.service), abbr(q.finish)].join('-')
+  const pkg = getPackage(q.packageId)
+  return ['RLW', pkg ? ZONE_CODE[pkg.zone] : 'GEN', abbr(q.segment), abbr(q.finish)].join('-')
 }
 
 export interface EnquiryDetails {
@@ -168,23 +266,28 @@ export interface EnquiryDetails {
 }
 
 export function buildWhatsAppLink(q: QuoteState, d: EnquiryDetails = {}): string {
-  const pkg = PACKAGES.find((p) => p.id === q.packageId)
+  const pkg = getPackage(q.packageId)
   const lines = [
-    `Hello ${STUDIO.name}! I'd like a quote for my car.`,
+    `Hello ${STUDIO.name}! I'd like to book a studio visit.`,
     '',
     `Spec code: ${specCode(q)}`,
-    pkg ? `• Package: ${pkg.name}` : null,
+    pkg
+      ? `• Package: ${pkg.name} — ${formatINR(pkg.price)} kit price (${pkg.items} items)`
+      : '• Package: Not decided yet — please advise',
     `• Car segment: ${q.segment}`,
-    `• Service focus: ${q.service}`,
     `• Signature finish: ${q.finish}`,
     d.car ? `• Car make & model: ${d.car}` : null,
     d.name ? `• Name: ${d.name}` : null,
     d.phone ? `• Phone: ${d.phone}` : null,
     '',
-    'Please share pricing and the next available studio slot.',
+    'Please confirm the final price for my car and the next available slot.',
   ].filter((l): l is string => l !== null)
   return `https://wa.me/${STUDIO.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
 }
+
+/* ------------------------------------------------------------------ */
+/* Phone validation — mirrors supabase/schema.sql                       */
+/* ------------------------------------------------------------------ */
 
 /** Mirrors the `phone_format` check constraint in supabase/schema.sql. */
 const PHONE_DB_RE = /^[0-9 +()-]{10,20}$/
@@ -207,6 +310,10 @@ export function phoneError(phone: string): string | null {
 
 export class PhoneFormatError extends Error {}
 
+/* ------------------------------------------------------------------ */
+/* Supabase enquiry insert                                             */
+/* ------------------------------------------------------------------ */
+
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '')
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
@@ -217,13 +324,13 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
  * Throws on any failure so the UI never shows a false confirmation.
  */
 export async function requestCallback(payload: QuoteState & EnquiryDetails): Promise<void> {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    throw new Error('Enquiry service is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).')
-  }
   const phone = normalizePhone(payload.phone ?? '')
   const issue = phoneError(phone)
   if (issue) throw new PhoneFormatError(issue)
-  const pkg = PACKAGES.find((p) => p.id === payload.packageId)
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    throw new Error('Enquiry service is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).')
+  }
+  const pkg = getPackage(payload.packageId)
   const res = await fetch(`${SUPABASE_URL}/rest/v1/website_enquiries`, {
     method: 'POST',
     headers: {
@@ -236,9 +343,9 @@ export async function requestCallback(payload: QuoteState & EnquiryDetails): Pro
       customer_name: payload.name?.trim().slice(0, 120) || null,
       phone,
       car_segment: payload.segment,
-      service_focus: payload.service,
+      service_focus: pkg?.focus ?? 'General enquiry',
       finish: payload.finish,
-      package_name: pkg?.name ?? null,
+      package_name: pkg ? packageLabel(pkg) : null,
       car_model: payload.car?.trim().slice(0, 80) || null,
     }),
   })

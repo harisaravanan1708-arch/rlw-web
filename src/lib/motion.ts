@@ -1,5 +1,6 @@
 import { useMotionValue, useSpring, useReducedMotion, type Variants } from 'framer-motion'
 import { useCallback, useRef, type PointerEvent } from 'react'
+import { NAV_OFFSET, getLenis } from './smooth'
 
 export const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1]
 export const EASE_IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1]
@@ -40,9 +41,19 @@ export const smoothstep = (e0: number, e1: number, x: number) => {
 export const damp = (lambda: number, dt: number) => 1 - Math.exp(-lambda * dt)
 
 export function scrollToId(id: string, reduced = false) {
-  const el = document.getElementById(id)
+  const el = id === 'top' ? document.body : document.getElementById(id)
   if (!el) return
-  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+  const lenis = getLenis()
+  if (lenis && !reduced) {
+    lenis.scrollTo(id === 'top' ? 0 : el, {
+      offset: id === 'top' ? 0 : NAV_OFFSET,
+      duration: 1.6,
+      easing: (t: number) => 1 - Math.pow(1 - t, 4),
+    })
+    return
+  }
+  if (id === 'top') window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+  else el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
 }
 
 /** Magnetic hover — element drifts toward the pointer, springs back on leave. */

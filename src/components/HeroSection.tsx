@@ -1,9 +1,10 @@
 import { useRef } from 'react'
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { FINISHES, FINISH_ORDER, type FinishId } from '../lib/brand'
+import { FINISHES, FINISH_ORDER, PACKAGES, formatINR, type FinishId } from '../lib/brand'
 import { EASE_OUT, SPRING_SOFT, hudPop, lineReveal, scrollToId, stagger } from '../lib/motion'
 import { SceneStage } from './canvas/SceneStage'
 import { SeatIllustration } from './StudioIllustrations'
+import { useDragYaw } from './useDragYaw'
 
 const LINES = [
   ['Crafting', 'bespoke'],
@@ -11,6 +12,8 @@ const LINES = [
   ['Engineered for', null],
   ['every drive.', null],
 ] as const
+
+const FROM_PRICE = Math.min(...PACKAGES.map((p) => p.price))
 
 interface HeroProps {
   finish: FinishId
@@ -21,6 +24,7 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
   const ref = useRef<HTMLElement>(null)
   const reduced = !!useReducedMotion()
   const progress = useRef(0)
+  const drag = useDragYaw()
   const inView = useInView(ref, { margin: '0px 0px -10% 0px' })
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   useMotionValueEvent(scrollYProgress, 'change', (v) => (progress.current = v))
@@ -35,17 +39,18 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
   )
 
   return (
-    <section id="top" ref={ref} className="grain relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-obsidian">
-      {/* backdrop */}
-      <div aria-hidden className="absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_68%_55%,rgba(184,121,72,0.22),transparent_70%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(40%_40%_at_85%_85%,rgba(31,110,90,0.22),transparent_70%)]" />
-        <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_60%_50%,black,transparent)]" />
-      </div>
-
-      {/* 3D stage */}
-      <div className="absolute inset-0">
-        <SceneStage mode="hero" finish={finish} progress={progress} active={inView} reducedMotion={reduced} fallback={fallback} />
+    <section id="top" ref={ref} className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-obsidian">
+      {/* 3D stage — draggable on desktop */}
+      <div className="absolute inset-0" data-cursor="DRAG 3D" {...drag.handlers}>
+        <SceneStage
+          mode="hero"
+          finish={finish}
+          progress={progress}
+          dragYaw={drag.yaw}
+          active={inView}
+          reducedMotion={reduced}
+          fallback={fallback}
+        />
       </div>
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-obsidian to-transparent" />
 
@@ -63,21 +68,23 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
           {LINES.map(([a, b], i) => (
             <span key={i} className="block overflow-hidden pb-[0.06em]">
               <motion.span variants={lineReveal} className="block">
-                {i === 3 ? <span className="bg-gradient-to-r from-copper-light via-copper to-copper-deep bg-clip-text text-transparent">{a}</span> : a}
+                {i === 3 ? <span className="text-copper">{a}</span> : a}
                 {b && <span className="text-copper"> {b}</span>}
               </motion.span>
             </span>
           ))}
         </motion.h1>
-        <motion.p
+        <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 1.0, ease: EASE_OUT }}
-          className="mt-6 hidden max-w-md text-[15px] leading-relaxed text-muted md:block"
+          className="mt-7 hidden max-w-md border-l border-copper/60 pl-5 md:block"
         >
-          Hand-patterned seat lining, custom upholstery, acoustic damping and 7D flooring, fitted with OEM precision in
-          our studio.
-        </motion.p>
+          <p className="text-[15px] leading-relaxed text-muted">
+            Roof liners, PU seat upholstery, 4-door damping, pillars and cockpit care, cut and fitted in our studio.
+          </p>
+          <p className="hud mt-3 text-copper">Studio kits from {formatINR(FROM_PRICE)}</p>
+        </motion.div>
       </motion.div>
 
       {/* HUD: telemetry pill */}
@@ -104,7 +111,7 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
       >
         <div className="flex items-center justify-between">
           <p className="hud text-muted">Live Material Configurator</p>
-          <p className="hud hidden text-copper sm:block">PBR · Nappa</p>
+          <p className="hud hidden text-copper sm:block">PBR</p>
         </div>
         <div role="radiogroup" aria-label="Leather finish" className="mt-3 flex flex-wrap gap-2">
           {FINISH_ORDER.map((id) => {
@@ -140,7 +147,7 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
           <span className="hud text-[10px] text-muted">Stitch</span>
           <span className="h-px flex-1 stitch-border opacity-80" />
           <span className="hud text-[10px]" style={{ color: FINISHES[finish].stitch }}>
-            {finish === 'obsidian' ? 'Copper' : finish === 'emerald' ? 'Sand' : 'Honey'} · 8 SPI
+            {finish === 'obsidian' ? 'Copper' : finish === 'emerald' ? 'Sand' : 'Honey'} thread
           </span>
         </div>
       </motion.div>

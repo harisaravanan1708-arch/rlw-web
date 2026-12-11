@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useState, type ReactNode } from 'react'
+import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import type { CarInteriorSceneProps } from './CarInteriorScene'
 
 const CarInteriorScene = lazy(() => import('./CarInteriorScene'))
@@ -36,7 +36,18 @@ class CanvasErrorBoundary extends Component<{ fallback: ReactNode; children: Rea
  */
 export function SceneStage({ fallback, ...props }: Omit<CarInteriorSceneProps, 'onContextLost'> & { fallback: ReactNode }) {
   const [lost, setLost] = useState(false)
-  if (lost || !hasWebGL()) return <>{fallback}</>
+  // Build the WebGL context when the stage nears the viewport; release it after it has been
+  // off-screen for a while so only ~1–2 GPU contexts are alive at once (kinder to phones).
+  const [armed, setArmed] = useState(props.active)
+  useEffect(() => {
+    if (props.active) {
+      setArmed(true)
+      return
+    }
+    const t = window.setTimeout(() => setArmed(false), 6000)
+    return () => window.clearTimeout(t)
+  }, [props.active])
+  if (lost || !hasWebGL() || !armed) return <>{fallback}</>
   return (
     <CanvasErrorBoundary fallback={fallback}>
       <Suspense fallback={fallback}>

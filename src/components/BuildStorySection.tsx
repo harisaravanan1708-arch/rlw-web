@@ -8,18 +8,17 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion'
-import { Lightbulb, Layers, Armchair, Check } from 'lucide-react'
 import type { FinishId } from '../lib/brand'
 import { SceneStage } from './canvas/SceneStage'
 import { SeatIllustration } from './StudioIllustrations'
+import { useDragYaw } from './useDragYaw'
 
 const CHAPTERS = [
-  { n: '01', icon: Armchair, title: 'Precision Upholstery & Seat Lining' },
-  { n: '02', icon: Layers, title: 'Acoustic Damping & 7D Luxury Flooring' },
-  { n: '03', icon: Lightbulb, title: 'Ambient Cockpit & Custom Accessories' },
+  { n: '01', title: 'Upholstery & Stitching', kicker: 'Seats · Bolsters · Floor pan' },
+  { n: '02', title: 'Acoustic Damping', kicker: '4-door layer stack' },
+  { n: '03', title: 'Roof & Cockpit Restoration', kicker: 'Headliner · Pillars · Dashboard' },
 ] as const
 
-/** Shared fade / lift for a chapter window. */
 function useChapter(p: MotionValue<number>, inputs: number[], outputs: number[]) {
   const opacity = useTransform(p, inputs, outputs)
   const y = useTransform(opacity, [0, 1], [28, 0])
@@ -32,29 +31,29 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
   const ref = useRef<HTMLElement>(null)
   const reduced = !!useReducedMotion()
   const progress = useRef(0)
+  const drag = useDragYaw()
   const [chapter, setChapter] = useState(0)
-  const [glow, setGlow] = useState({ copper: true, emerald: true })
+  const [sub, setSub] = useState<'roof' | 'cockpit'>('roof')
   const inView = useInView(ref, { margin: '200px 0px 200px 0px' })
 
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   useMotionValueEvent(p, 'change', (v) => {
     progress.current = v
-    setChapter(v < 0.32 ? 0 : v < 0.65 ? 1 : 2)
+    setChapter(v < 0.33 ? 0 : v < 0.67 ? 1 : 2)
+    setSub(v < 0.88 ? 'roof' : 'cockpit')
   })
 
-  const c1 = useChapter(p, [0, 0.26, 0.32], [1, 1, 0])
-  const c2 = useChapter(p, [0.3, 0.37, 0.6, 0.66], [0, 1, 1, 0])
-  const c3 = useChapter(p, [0.63, 0.7, 1], [0, 1, 1])
+  const c1 = useChapter(p, [0, 0.28, 0.34], [1, 1, 0])
+  const c2 = useChapter(p, [0.32, 0.38, 0.62, 0.68], [0, 1, 1, 0])
+  const c3 = useChapter(p, [0.66, 0.72, 1], [0, 1, 1])
 
-  // Chapter 01 — stitch drawing
   const stitchA = useTransform(p, [0.0, 0.22], [0, 1])
   const stitchB = useTransform(p, [0.04, 0.26], [0, 1])
-  // Chapter 02 — layered callouts + meter
-  const l1 = useTransform(p, [0.36, 0.42], [0, 1])
-  const l2 = useTransform(p, [0.4, 0.46], [0, 1])
-  const l3 = useTransform(p, [0.44, 0.5], [0, 1])
-  const meter = useTransform(p, [0.36, 0.56], [1, 0.38])
-  // Overall rail
+  const l1 = useTransform(p, [0.38, 0.43], [0, 1])
+  const l2 = useTransform(p, [0.41, 0.46], [0, 1])
+  const l3 = useTransform(p, [0.44, 0.49], [0, 1])
+  const l4 = useTransform(p, [0.47, 0.52], [0, 1])
+  const meter = useTransform(p, [0.38, 0.58], [1, 0.38])
   const rail = useTransform(p, [0, 1], [0, 1])
 
   const fallback = (
@@ -66,22 +65,14 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
   return (
     <section id="build-story" ref={ref} className="relative h-[300vh] bg-studio" aria-label="Build story">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* stage backdrop */}
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(55%_60%_at_65%_50%,rgba(184,121,72,0.16),transparent_70%)]" />
-        <motion.div
-          aria-hidden
-          style={{ opacity: c3.opacity }}
-          className="absolute inset-0 bg-[radial-gradient(45%_50%_at_60%_60%,rgba(31,110,90,0.25),transparent_70%)]"
-        />
-
-        <div className="absolute inset-0">
+        <div className="absolute inset-0" data-cursor="DRAG 3D" {...drag.handlers}>
           <SceneStage
             mode="story"
             finish={finish}
             progress={progress}
+            dragYaw={drag.yaw}
             active={inView}
             reducedMotion={reduced}
-            glow={glow}
             fallback={fallback}
           />
         </div>
@@ -89,99 +80,85 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-studio to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-studio to-transparent" />
 
-        {/* Section label + chapter rail */}
-        <div className="absolute left-5 right-5 top-[92px] z-20 flex items-center gap-4 md:left-8 md:right-8 md:top-[108px]">
-          <p className="hud shrink-0 text-copper">02 — Build Story</p>
-          <div className="relative h-px flex-1 bg-white/10">
-            <motion.div style={{ scaleX: rail }} className="absolute inset-0 origin-left bg-copper" />
-          </div>
-          <ol className="flex shrink-0 gap-1.5">
-            {CHAPTERS.map((c, i) => (
-              <li
-                key={c.n}
-                className={`hud rounded-full px-2.5 py-1 text-[10px] transition-colors duration-500 ${
-                  chapter === i ? 'bg-copper text-obsidian' : 'text-muted ring-1 ring-white/10'
-                }`}
-                aria-current={chapter === i ? 'step' : undefined}
-              >
-                {c.n}
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* ----- Chapter copy panels ----- */}
-        <div className="absolute inset-x-5 bottom-6 z-20 md:inset-x-8 lg:bottom-auto lg:left-8 lg:right-auto lg:top-1/2 lg:w-[440px] lg:-translate-y-1/2">
-          <div className="relative min-h-[260px] lg:min-h-[420px]">
-            {/* 01 */}
-            <motion.article style={c1} className="glass absolute inset-x-0 bottom-0 rounded-3xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-              <ChapterHead i={0} />
-              <p className="mt-4 text-[15px] leading-relaxed text-muted">
-                Bolsters are re-foamed on high-density cores, then wrapped in hand-cut Nappa. Double-needle seams follow
-                every contour, so the seat holds its shape mile after mile.
-              </p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {['Abrasion-rated hide', 'UV-stable bonded thread', 'High-density foam core'].map((b) => (
-                  <li key={b} className="hud flex items-center gap-1.5 rounded-full border border-copper/30 bg-copper/10 px-3 py-1.5 text-[10px] text-copper-light">
-                    <Check className="h-3 w-3" /> {b}
-                  </li>
-                ))}
-              </ul>
-            </motion.article>
-
-            {/* 02 */}
-            <motion.article style={c2} className="glass absolute inset-x-0 bottom-0 rounded-3xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-              <ChapterHead i={1} />
-              <p className="mt-4 text-[15px] leading-relaxed text-muted">
-                Under the carpet, a constrained-layer damper and closed-cell foam soak up road roar and panel drone. On
-                top sits a waterproof 7D diamond-quilt liner, cut edge to edge.
-              </p>
-              <div className="mt-5 space-y-2">
-                {[
-                  { mv: l3, tag: 'L3', name: '7D diamond-quilt liner', spec: 'Waterproof · edge-sealed' },
-                  { mv: l2, tag: 'L2', name: 'Closed-cell acoustic foam', spec: 'Thermal + airborne noise' },
-                  { mv: l1, tag: 'L1', name: 'Butyl constrained-layer damper', spec: 'Panel vibration' },
-                ].map((row) => (
-                  <LayerRow key={row.tag} {...row} />
-                ))}
-              </div>
-            </motion.article>
-
-            {/* 03 */}
-            <motion.article style={c3} className="glass absolute inset-x-0 bottom-0 rounded-3xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-              <ChapterHead i={2} />
-              <p className="mt-4 text-[15px] leading-relaxed text-muted">
-                Warm copper and deep emerald light strips trace the door trims and console, with stitched wraps and
-                bespoke accessories to match.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Ambient light toggles">
-                <GlowToggle
-                  label="Copper Trim"
-                  color="#B87948"
-                  on={glow.copper}
-                  onClick={() => setGlow((g) => ({ ...g, copper: !g.copper }))}
-                />
-                <GlowToggle
-                  label="Emerald Console"
-                  color="#1F6E5A"
-                  on={glow.emerald}
-                  onClick={() => setGlow((g) => ({ ...g, emerald: !g.emerald }))}
-                />
-              </div>
-              <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5">
-                {['Steering wraps', 'Door pad inserts', 'Gear & trim kits', 'Custom mats'].map((a) => (
-                  <li key={a} className="hud text-[10px] text-muted">
-                    + {a}
-                  </li>
-                ))}
-              </ul>
-            </motion.article>
+        {/* section label + chapter rail */}
+        <div className="absolute inset-x-0 top-[92px] z-20 md:top-[108px]">
+          <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 md:px-8">
+            <p className="hud shrink-0 text-copper">02 — Build Story</p>
+            <div className="relative h-px flex-1 bg-white/10">
+              <motion.div style={{ scaleX: rail }} className="absolute inset-0 origin-left bg-copper" />
+            </div>
+            <ol className="flex shrink-0 gap-1.5">
+              {CHAPTERS.map((c, i) => (
+                <li
+                  key={c.n}
+                  className={`hud rounded-full px-2.5 py-1 text-[10px] transition-colors duration-500 ${
+                    chapter === i ? 'bg-copper text-obsidian' : 'text-muted ring-1 ring-white/10'
+                  }`}
+                  aria-current={chapter === i ? 'step' : undefined}
+                >
+                  {c.n}
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
-        {/* ----- Right-side visual overlays (desktop) ----- */}
+        {/* chapter copy */}
+        <div className="absolute inset-x-0 bottom-6 z-20 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2">
+          <div className="mx-auto max-w-7xl px-5 md:px-8">
+            <div className="relative min-h-[270px] lg:min-h-[420px] lg:w-[440px]">
+              <motion.article style={c1} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+                <ChapterHead i={0} />
+                <p className="mt-4 text-[15px] leading-relaxed text-muted">
+                  Seats are stripped to the frame, bolsters re-foamed on high-density cores, then wrapped in tailored PU
+                  leather. Seams follow every contour, then the floor pan gets laminated 7D lining.
+                </p>
+                <Spec items={['PU leather upholstery', 'HD bolster foam', '7D floor lining']} />
+              </motion.article>
+
+              <motion.article style={c2} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+                <ChapterHead i={1} />
+                <p className="mt-4 text-[15px] leading-relaxed text-muted">
+                  Each door is opened up and layered: butyl sheet on the skin, foam behind the card, then a leatherette
+                  pad. Rattles are traced and silenced along the way.
+                </p>
+                <div className="mt-5 space-y-1.5">
+                  <LayerRow mv={l4} tag="L4" name="Leatherette door pad insert" />
+                  <LayerRow mv={l3} tag="L3" name="Acoustic foam decoupler" />
+                  <LayerRow mv={l2} tag="L2" name="Butyl damping sheet" />
+                  <LayerRow mv={l1} tag="L1" name="Door outer skin" />
+                </div>
+              </motion.article>
+
+              <motion.article style={c3} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+                <ChapterHead i={2} />
+                <p className="mt-4 text-[15px] leading-relaxed text-muted">
+                  The headliner is dropped and re-skinned with high-temp adhesive, pillars re-wrapped, beading re-seated.
+                  Up front, the dash is UV-conditioned and the wheel hand-stitched.
+                </p>
+                <ul className="mt-5 border-t border-white/10">
+                  {[
+                    { id: 'roof', label: 'Roof liner · pillars · beading' },
+                    { id: 'cockpit', label: 'Dashboard hood · steering wrap' },
+                  ].map((r) => (
+                    <li
+                      key={r.id}
+                      className={`flex items-center justify-between border-b border-white/10 py-2.5 text-[14px] transition-colors duration-500 ${
+                        sub === r.id ? 'text-ink' : 'text-muted/60'
+                      }`}
+                    >
+                      {r.label}
+                      <span className={`h-1.5 w-1.5 rounded-full transition-colors ${sub === r.id ? 'bg-copper' : 'bg-white/15'}`} />
+                    </li>
+                  ))}
+                </ul>
+              </motion.article>
+            </div>
+          </div>
+        </div>
+
+        {/* desktop overlays */}
         <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
-          {/* 01: animated double stitch + badges */}
           <motion.div style={{ opacity: c1.opacity }} className="absolute right-[2vw] top-[22%] h-[60%] w-[13vw]">
             <svg viewBox="0 0 170 500" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none">
               <defs>
@@ -200,15 +177,14 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
             {[
               { t: '18%', l: '30%', k: 'Seam', v: 'Double-needle' },
               { t: '48%', l: '14%', k: 'Bolster', v: 'HD foam re-core' },
-              { t: '78%', l: '26%', k: 'Thread', v: 'UV-stable · 8 SPI' },
+              { t: '78%', l: '26%', k: 'Floor', v: '7D laminated' },
             ].map((b, i) => (
               <StitchBadge key={b.k} p={p} start={0.04 + i * 0.05} {...b} />
             ))}
           </motion.div>
 
-          {/* 02: sound-wave suppression rings + meter */}
-          <motion.div style={{ opacity: c2.opacity }} className="absolute bottom-[12%] right-[6vw] flex items-end gap-6">
-            <div className="relative h-52 w-52">
+          <motion.div style={{ opacity: c2.opacity }} className="absolute bottom-[12%] right-[5vw] flex items-end gap-6">
+            <div className="relative h-48 w-48">
               {[0, 1, 2, 3].map((i) => (
                 <span
                   key={i}
@@ -220,25 +196,16 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
               <span className="hud absolute inset-0 flex items-center justify-center text-[10px] text-[#7fe0c2]">Damped</span>
             </div>
             <div className="glass w-56 rounded-2xl p-4">
-              <p className="hud text-[10px] text-muted">Cabin noise · illustrative</p>
+              <p className="hud text-[10px] text-muted">Door resonance · illustrative</p>
               <div className="mt-3 flex h-24 items-end gap-1">
                 {Array.from({ length: 14 }).map((_, i) => (
                   <MeterBar key={i} i={i} meter={meter} />
                 ))}
               </div>
               <div className="mt-2 flex justify-between">
-                <span className="hud text-[9.5px] text-muted">Stock</span>
-                <span className="hud text-[9.5px] text-[#7fe0c2]">RLW damped</span>
+                <span className="hud text-[9.5px] text-muted">Bare skin</span>
+                <span className="hud text-[9.5px] text-[#7fe0c2]">Layered</span>
               </div>
-            </div>
-          </motion.div>
-
-          {/* 03: glow readout */}
-          <motion.div style={{ opacity: c3.opacity }} className="absolute bottom-[14%] right-[6vw]">
-            <div className="glass flex items-center gap-4 rounded-2xl px-5 py-4">
-              <GlowDot on={glow.copper} color="#B87948" label="Copper" />
-              <span className="h-8 w-px bg-white/10" />
-              <GlowDot on={glow.emerald} color="#1F6E5A" label="Emerald" />
             </div>
           </motion.div>
         </div>
@@ -249,17 +216,27 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
 
 function ChapterHead({ i }: { i: number }) {
   const c = CHAPTERS[i]
-  const Icon = c.icon
   return (
     <>
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-copper/10 text-copper ring-1 ring-copper/30">
-          <Icon className="h-4.5 w-4.5" />
-        </span>
         <span className="hud text-copper">Chapter {c.n}</span>
+        <span className="h-px w-8 bg-copper/50" />
+        <span className="hud text-[10px] text-muted">{c.kicker}</span>
       </div>
-      <h3 className="display mt-4 text-[clamp(1.7rem,3.2vw,2.8rem)] text-ink">{c.title}</h3>
+      <h3 className="display mt-4 text-[clamp(1.8rem,3.4vw,3rem)] text-ink">{c.title}</h3>
     </>
+  )
+}
+
+function Spec({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-5 flex flex-wrap gap-2">
+      {items.map((b) => (
+        <li key={b} className="hud rounded-full border border-copper/30 px-3 py-1.5 text-[10px] text-copper-light">
+          {b}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -274,16 +251,12 @@ function StitchBadge({ p, start, t, l, k, v }: { p: MotionValue<number>; start: 
   )
 }
 
-function LayerRow({ mv, tag, name, spec }: { mv: MotionValue<number>; tag: string; name: string; spec: string }) {
+function LayerRow({ mv, tag, name }: { mv: MotionValue<number>; tag: string; name: string }) {
   const x = useTransform(mv, [0, 1], [-16, 0])
   return (
-    <motion.div
-      style={{ opacity: mv, x }}
-      className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2"
-    >
-      <span className="hud rounded-md bg-emerald-deep px-1.5 py-0.5 text-[10px] text-[#7fe0c2]">{tag}</span>
-      <span className="text-[13.5px] font-medium text-ink">{name}</span>
-      <span className="hud ml-auto hidden text-[9.5px] text-muted sm:block">{spec}</span>
+    <motion.div style={{ opacity: mv, x }} className="flex items-center gap-3 border-b border-white/[0.07] py-2">
+      <span className="hud rounded-sm bg-emerald-deep px-1.5 py-0.5 text-[10px] text-[#7fe0c2]">{tag}</span>
+      <span className="text-[14px] font-medium text-ink">{name}</span>
     </motion.div>
   )
 }
@@ -293,38 +266,4 @@ function MeterBar({ i, meter }: { i: number; meter: MotionValue<number> }) {
   const h = useTransform(meter, (m) => `${Math.max(8, base * m * 100)}%`)
   const bg = useTransform(meter, [1, 0.38], ['#B87948', '#1F6E5A'])
   return <motion.span style={{ height: h, background: bg }} className="flex-1 rounded-sm" />
-}
-
-function GlowToggle({ label, color, on, onClick }: { label: string; color: string; on: boolean; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      aria-pressed={on}
-      className={`flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-all ${
-        on ? 'border-white/20 bg-white/[0.07] text-ink' : 'border-white/10 text-muted hover:text-ink'
-      }`}
-    >
-      <span
-        className="h-2.5 w-2.5 rounded-full transition-shadow duration-500"
-        style={{ background: on ? color : '#3f3f46', boxShadow: on ? `0 0 14px 3px ${color}` : 'none' }}
-      />
-      {label}
-      <span className="hud text-[9.5px] text-muted">{on ? 'On' : 'Off'}</span>
-    </button>
-  )
-}
-
-function GlowDot({ on, color, label }: { on: boolean; color: string; label: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span
-        className="h-3 w-3 rounded-full transition-all duration-700"
-        style={{ background: on ? color : '#27272a', boxShadow: on ? `0 0 24px 6px ${color}` : 'none' }}
-      />
-      <div>
-        <p className="hud text-[9.5px] text-muted">{label} strip</p>
-        <p className="font-display text-[15px] font-semibold text-ink">{on ? 'Illuminated' : 'Standby'}</p>
-      </div>
-    </div>
-  )
 }

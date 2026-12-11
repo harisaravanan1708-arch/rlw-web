@@ -114,11 +114,12 @@ export function BeforeAfterSlider() {
         >
           <div
             ref={frame}
+            data-cursor="COMPARE"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            className="relative aspect-[4/5] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[28px] ring-1 ring-white/10 sm:aspect-[16/10]"
+            className="relative aspect-[4/5] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[4px] ring-1 ring-white/10 sm:aspect-[16/10]"
           >
             {/* BEFORE */}
             <SmartImage

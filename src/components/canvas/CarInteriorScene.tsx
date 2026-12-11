@@ -1,116 +1,167 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
+import { ContactShadows, Environment, Html, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
-import type { FinishId } from '../../lib/brand'
+import type { FinishId, ZoneId } from '../../lib/brand'
+import type { DragState } from '../useDragYaw'
 import { damp, smoothstep } from '../../lib/motion'
-import { SeatModel, type SceneSignals } from './SeatModel'
+import { CabinModel, PART_IDS, ZONE_ANCHOR, ZONE_PARTS, emptyWeights, type CabinSignals } from './CabinModel'
 
-export type SceneMode = 'hero' | 'story'
+export type SceneMode = 'hero' | 'story' | 'explorer'
 
 export interface CarInteriorSceneProps {
   mode: SceneMode
   finish: FinishId
-  /** 0…1 scroll progress for the owning section, written by the DOM side. */
-  progress: RefObject<number>
+  /** 0…1 scroll progress of the owning section (hero / story). */
+  progress?: RefObject<number>
+  /** Focused zone (explorer). */
+  focus?: ZoneId | null
+  /** Pinned label for the explorer marker. */
+  pinLabel?: string
+  /** Extra yaw (radians) from pointer-drag on the stage, eased back to 0 by the rig. */
+  dragYaw?: RefObject<DragState>
   active: boolean
   reducedMotion?: boolean
-  glow?: { copper: boolean; emerald: boolean }
   onContextLost?: () => void
 }
 
-/* Story camera keyframes: [progress, camera position, look target] */
-type Key = { at: number; pos: THREE.Vector3; tgt: THREE.Vector3 }
+type Shot = { pos: THREE.Vector3; tgt: THREE.Vector3 }
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
-const STORY_KEYS: Key[] = [
-  { at: 0.0, pos: v(3.3, 2.3, 3.6), tgt: v(0.2, 1.2, -0.2) }, // 01 bolsters three-quarter
-  { at: 0.24, pos: v(2.7, 2.0, 3.0), tgt: v(0.3, 1.15, -0.25) },
-  { at: 0.44, pos: v(4.2, 1.5, 4.4), tgt: v(0, 0.75, 0) }, // 02 exploded base layers
-  { at: 0.6, pos: v(4.5, 1.15, 3.9), tgt: v(0, 0.65, 0) },
-  { at: 0.8, pos: v(3.6, 2.4, 4.6), tgt: v(-0.3, 1.0, 0) }, // 03 cockpit sweep
-  { at: 1.0, pos: v(-1.6, 2.5, 5.0), tgt: v(-0.2, 1.0, 0) },
+
+/** Camera framing per zone (cabin faces −Z; camera mostly on the cut-away +X side). */
+const SHOTS: Record<ZoneId | 'overview', Shot> = {
+  overview: { pos: v(4.9, 2.45, -2.3), tgt: v(0, 0.75, 0.2) },
+  roof: { pos: v(2.7, 1.3, -0.2), tgt: v(-0.25, 1.95, 0.35) },
+  pillars: { pos: v(2.9, 1.7, -0.3), tgt: v(-1.0, 1.5, 0.35) },
+  'seats-floor': { pos: v(2.9, 2.6, -2.2), tgt: v(0.15, 0.45, 0.15) },
+  doors: { pos: v(4.0, 1.3, -1.7), tgt: v(1.25, 0.45, 0.15) },
+  'full-cabin': { pos: v(4.3, 3.3, -2.9), tgt: v(0, 0.55, 0.25) },
+  cockpit: { pos: v(2.5, 2.25, -0.35), tgt: v(0.3, 0.95, -1.1) },
+}
+
+/* Story: Upholstery & Stitching → Acoustic Damping → Roof & Cockpit Restoration */
+const STORY_KEYS: { at: number; shot: Shot; zone: ZoneId }[] = [
+  { at: 0.0, shot: SHOTS['seats-floor'], zone: 'seats-floor' },
+  { at: 0.26, shot: { pos: v(2.4, 2.0, -1.7), tgt: v(0.45, 0.6, 0.0) }, zone: 'seats-floor' },
+  { at: 0.42, shot: SHOTS.doors, zone: 'doors' },
+  { at: 0.6, shot: { pos: v(4.4, 1.1, -0.6), tgt: v(1.3, 0.45, 0.2) }, zone: 'doors' },
+  { at: 0.76, shot: SHOTS.roof, zone: 'roof' },
+  { at: 1.0, shot: SHOTS.cockpit, zone: 'cockpit' },
 ]
 
-function sampleKeys(p: number, outPos: THREE.Vector3, outTgt: THREE.Vector3) {
+function sampleStory(p: number, outPos: THREE.Vector3, outTgt: THREE.Vector3): ZoneId {
   for (let i = 0; i < STORY_KEYS.length - 1; i++) {
     const a = STORY_KEYS[i]
     const b = STORY_KEYS[i + 1]
     if (p <= b.at || i === STORY_KEYS.length - 2) {
       const t = smoothstep(a.at, b.at, p)
-      outPos.lerpVectors(a.pos, b.pos, t)
-      outTgt.lerpVectors(a.tgt, b.tgt, t)
-      return
+      outPos.lerpVectors(a.shot.pos, b.shot.pos, t)
+      outTgt.lerpVectors(a.shot.tgt, b.shot.tgt, t)
+      return t < 0.5 ? a.zone : b.zone
     }
   }
+  return 'cockpit'
 }
 
 function Rig({
   mode,
   progress,
+  focus,
+  dragYaw,
   reducedMotion,
-  glow,
   signals,
   model,
-}: Pick<CarInteriorSceneProps, 'mode' | 'progress' | 'reducedMotion' | 'glow'> & {
-  signals: RefObject<SceneSignals>
+  rim,
+  pin,
+}: Pick<CarInteriorSceneProps, 'mode' | 'progress' | 'focus' | 'dragYaw' | 'reducedMotion'> & {
+  signals: RefObject<CabinSignals>
   model: RefObject<THREE.Group | null>
+  rim: RefObject<THREE.PointLight | null>
+  pin: RefObject<THREE.Group | null>
 }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const size = useThree((s) => s.size)
-  const look = useRef(new THREE.Vector3(0, 1, 0))
-  const tmp = useMemo(() => ({ pos: new THREE.Vector3(), tgt: new THREE.Vector3() }), [])
+  const look = useRef(new THREE.Vector3(0, 0.8, 0))
+  const tmp = useMemo(() => ({ pos: new THREE.Vector3(), tgt: new THREE.Vector3(), anchor: new THREE.Vector3() }), [])
 
-  // Compose the seat to the right of the headline on wide screens, lower on tall ones.
   useEffect(() => {
     const { width: w, height: h } = size
+    const wide = w / h > 1.15
     if (mode === 'hero') {
-      if (w / h > 1.15) camera.setViewOffset(w, h, -w * 0.17, 0, w, h)
-      else camera.setViewOffset(w, h, 0, -h * 0.07, w, h)
-    } else if (w >= 1024) {
-      camera.setViewOffset(w, h, -w * 0.14, 0, w, h)
+      if (wide) camera.setViewOffset(w, h, -w * 0.17, 0, w, h)
+      else camera.setViewOffset(w, h, 0, -h * 0.06, w, h)
+    } else if (mode === 'story') {
+      if (w >= 1024) camera.setViewOffset(w, h, -w * 0.14, 0, w, h)
+      else camera.setViewOffset(w, h, 0, h * 0.2, w, h)
     } else {
-      // Portrait / tablet: lift the model above the bottom chapter card.
-      camera.setViewOffset(w, h, 0, h * 0.2, w, h)
+      camera.clearViewOffset()
     }
     return () => camera.clearViewOffset()
   }, [camera, size, mode])
 
   useFrame((state, dt) => {
-    const p = progress.current ?? 0
-    const k = damp(mode === 'hero' ? 3.5 : 4, dt)
+    const p = progress?.current ?? 0
+    const k = damp(mode === 'explorer' ? 2.6 : 3.5, dt)
     const s = signals.current
-    const tall = size.width / size.height < 0.8
+    const aspect = size.width / size.height
+    let zone: ZoneId | null = null
 
     if (mode === 'hero') {
-      tmp.pos.set(4.3, 2.7, 6.0).multiplyScalar((tall ? 1.9 : 1) * (1 - p * 0.28))
-      tmp.tgt.set(0, 1.15 + p * 0.2, 0)
-      s.explode += (0 - s.explode) * k
-      s.copper += (0.25 - s.copper) * k
-      s.emerald += (0.2 - s.emerald) * k
-
-      const g = model.current
-      if (g) {
-        const px = reducedMotion ? 0 : state.pointer.x
-        const py = reducedMotion ? 0 : state.pointer.y
-        const idle = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.35) * 0.08
-        g.rotation.y += (px * 0.35 + p * 0.9 + idle - 0.1 - g.rotation.y) * k
-        g.rotation.x += (-py * 0.06 - g.rotation.x) * k
-      }
+      tmp.pos.copy(SHOTS.overview.pos)
+      tmp.tgt.copy(SHOTS.overview.tgt)
+      tmp.pos.sub(tmp.tgt).multiplyScalar(1 - p * 0.22).add(tmp.tgt)
+      tmp.tgt.y += p * 0.2
+    } else if (mode === 'story') {
+      zone = sampleStory(p, tmp.pos, tmp.tgt)
     } else {
-      sampleKeys(p, tmp.pos, tmp.tgt)
-      // Narrow viewports: dolly out along the same view direction so the model fits.
-      if (size.width < 1024) tmp.pos.sub(tmp.tgt).multiplyScalar(tall ? 1.9 : 1.35).add(tmp.tgt)
-      const explode = smoothstep(0.26, 0.44, p) * (1 - smoothstep(0.6, 0.74, p))
-      const ch3 = smoothstep(0.6, 0.78, p)
-      s.explode += (explode - s.explode) * k
-      s.copper += (0.15 + ch3 * (glow?.copper ? 1 : 0.05) - s.copper) * k
-      s.emerald += (0.12 + ch3 * (glow?.emerald ? 1 : 0.05) - s.emerald) * k
-      const g = model.current
-      if (g) {
-        const px = reducedMotion ? 0 : state.pointer.x
-        g.rotation.y += (px * 0.08 - g.rotation.y) * k
+      zone = focus ?? null
+      const shot = SHOTS[zone ?? 'overview']
+      tmp.pos.copy(shot.pos)
+      tmp.tgt.copy(shot.tgt)
+    }
+
+    // Narrow / portrait viewports: dolly out along the view direction so the subject fits.
+    const dolly = (aspect < 0.8 ? 1.55 : aspect < 1.25 ? 1.22 : 1) * (mode === 'explorer' && zone !== 'cockpit' ? 1.3 : 1)
+    if (dolly !== 1) tmp.pos.sub(tmp.tgt).multiplyScalar(dolly).add(tmp.tgt)
+
+    // Focus weights per part.
+    const active = zone ? ZONE_PARTS[zone] : []
+    for (const id of PART_IDS) {
+      const target = active.includes(id) ? 1 : 0
+      s.weights[id] += (target - s.weights[id]) * damp(3, dt)
+    }
+
+    // Copper rim highlight follows the focused zone.
+    if (rim.current) {
+      const a = zone ? ZONE_ANCHOR[zone] : [0, 1.4, 0]
+      tmp.anchor.set(a[0] + 0.9, a[1] + 0.7, a[2] + 0.9)
+      rim.current.position.lerp(tmp.anchor, k)
+      rim.current.intensity += ((zone ? 7 : 0) - rim.current.intensity) * k
+    }
+    if (pin.current && zone) {
+      const a = ZONE_ANCHOR[zone]
+      tmp.anchor.set(a[0], a[1], a[2])
+      pin.current.position.lerp(tmp.anchor, k)
+    }
+
+    // Model yaw: pointer parallax + drag (eased home) + hero scroll turn.
+    const g = model.current
+    if (g) {
+      const px = reducedMotion ? 0 : state.pointer.x
+      const py = reducedMotion ? 0 : state.pointer.y
+      const d = dragYaw?.current
+      if (d && !d.held) d.yaw *= 1 - damp(0.9, dt)
+      const drag = d?.yaw ?? 0
+      let yaw = drag
+      if (mode === 'hero') {
+        const idle = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.3) * 0.06
+        yaw += px * 0.25 + p * 0.5 + idle
+        g.rotation.x += (-py * 0.04 - g.rotation.x) * k
+      } else {
+        yaw += px * (mode === 'explorer' ? 0.06 : 0.05)
         g.rotation.x += (0 - g.rotation.x) * k
       }
+      g.rotation.y += (yaw - g.rotation.y) * k
     }
 
     camera.position.lerp(tmp.pos, k)
@@ -125,40 +176,62 @@ export default function CarInteriorScene({
   mode,
   finish,
   progress,
+  focus,
+  pinLabel,
+  dragYaw,
   active,
   reducedMotion,
-  glow,
   onContextLost,
 }: CarInteriorSceneProps) {
-  const signals = useRef<SceneSignals>({ explode: 0, copper: 0.2, emerald: 0.2 })
+  const signals = useRef<CabinSignals>({ weights: emptyWeights() })
   const model = useRef<THREE.Group>(null)
+  const rim = useRef<THREE.PointLight>(null)
+  const pin = useRef<THREE.Group>(null)
+  // R3F force-loses the context when we deliberately unmount; only report losses while mounted.
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   return (
     <Canvas
       dpr={[1, 1.75]}
       frameloop={active ? 'always' : 'never'}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      camera={{ fov: 34, near: 0.1, far: 60, position: mode === 'hero' ? [4.3, 2.7, 6.0] : [1.75, 1.7, 2.1] }}
+      camera={{ fov: 34, near: 0.1, far: 60, position: [4.9, 2.45, -2.3] }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0)
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = 1.05
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
-          onContextLost?.()
+          if (mounted.current) onContextLost?.()
         })
       }}
       style={{ touchAction: 'pan-y' }}
       aria-hidden
     >
-      <Rig mode={mode} progress={progress} reducedMotion={reducedMotion} glow={glow} signals={signals} model={model} />
+      <Rig
+        mode={mode}
+        progress={progress}
+        focus={focus}
+        dragYaw={dragYaw}
+        reducedMotion={reducedMotion}
+        signals={signals}
+        model={model}
+        rim={rim}
+        pin={pin}
+      />
 
-      {/* Moody studio lighting */}
-      <ambientLight intensity={0.12} />
-      <spotLight position={[3.5, 6, 3.5]} angle={0.5} penumbra={0.85} intensity={90} decay={2} color="#fff3e6" />
-      <pointLight position={[-3.2, 2.6, -2.8]} intensity={28} decay={2} color="#B87948" />
-      <pointLight position={[3, 1.4, -3]} intensity={18} decay={2} color="#1F6E5A" />
-      <directionalLight position={[-2, 3, 4]} intensity={0.35} color="#d8dcff" />
+      <ambientLight intensity={0.14} />
+      <spotLight position={[3.5, 6.5, 3.5]} angle={0.55} penumbra={0.85} intensity={95} decay={2} color="#fff3e6" />
+      <pointLight position={[-3.4, 2.8, -2.8]} intensity={26} decay={2} color="#B87948" />
+      <pointLight position={[3.2, 1.4, -3.2]} intensity={16} decay={2} color="#1F6E5A" />
+      <pointLight position={[0, 1.7, 0.3]} intensity={1.6} decay={2} color="#ffe2c2" />
+      <pointLight ref={rim} position={[1, 2, 1]} intensity={0} distance={4} decay={2} color="#d98a52" />
 
       {/* Local, procedural environment — no HDR download. */}
       <Environment resolution={256} frames={1}>
@@ -169,10 +242,28 @@ export default function CarInteriorScene({
       </Environment>
 
       <group ref={model}>
-        <SeatModel finish={finish} signals={signals} />
+        <CabinModel finish={finish} signals={signals} />
+        {mode === 'explorer' && focus && <Pin pin={pin} label={pinLabel} />}
       </group>
 
-      <ContactShadows position={[0, 0.003, 0]} scale={7} blur={2.6} far={3.2} opacity={0.7} resolution={512} color="#000000" />
+      <ContactShadows position={[0, -0.048, 0]} scale={8} blur={2.6} far={3} opacity={0.65} resolution={512} color="#000000" />
     </Canvas>
+  )
+}
+
+/** Explorer marker pinned to the focused zone (rotates with the model). */
+function Pin({ pin, label }: { pin: RefObject<THREE.Group | null>; label?: string }) {
+  return (
+    <group ref={pin}>
+          <Html center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <span className="relative flex h-3 w-3">
+                <span className="absolute inset-0 animate-ping rounded-full bg-copper/70" />
+                <span className="relative h-3 w-3 rounded-full border-2 border-copper-light bg-obsidian" />
+              </span>
+              {label && <span className="hud rounded-full bg-obsidian/80 px-2 py-1 text-[9.5px] text-copper-light ring-1 ring-copper/40">{label}</span>}
+            </div>
+          </Html>
+    </group>
   )
 }

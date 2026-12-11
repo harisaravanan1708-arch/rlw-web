@@ -90,7 +90,7 @@ export function Navbar() {
           href="#top"
           onClick={(e) => {
             e.preventDefault()
-            window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+            scrollToId('top', reduced)
           }}
           className="flex shrink-0 items-center gap-2.5"
           aria-label={`${STUDIO.name} — back to top`}

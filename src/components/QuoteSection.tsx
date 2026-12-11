@@ -3,22 +3,25 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Car, Phone, X } from 'lucide-react'
 import {
   PACKAGES,
+  PRICE_FOOTNOTE,
   QUOTE_FINISHES,
   SEGMENTS,
-  SERVICES,
+  formatINR,
+  getPackage,
   buildWhatsAppLink,
   PhoneFormatError,
   normalizePhone,
   phoneError as getPhoneError,
   requestCallback,
   specCode,
+  type PackageId,
   type QuoteState,
 } from '../lib/brand'
 import { fadeUp, inViewOnce, stagger } from '../lib/motion'
 
 const FINISH_SWATCH: Record<string, string> = {
   'Tan Copper': 'radial-gradient(circle at 35% 30%, #e7a06a, #8a4f2c 60%, #2a160b)',
-  'Obsidian Black': 'radial-gradient(circle at 35% 30%, #52525b, #18181b 60%, #000)',
+  'Obsidian Carbon': 'radial-gradient(circle at 35% 30%, #52525b, #18181b 60%, #000)',
   'Forest Emerald': 'radial-gradient(circle at 35% 30%, #5fc4a4, #1f6e5a 55%, #0a241d)',
   'Dual-Tone': 'conic-gradient(from 210deg, #b87948 0 50%, #18181b 50% 100%)',
 }
@@ -84,13 +87,56 @@ function OptionGroup<T extends string>({
   )
 }
 
+function PackagePicker({ value, onChange }: { value: PackageId | null; onChange: (v: PackageId | null) => void }) {
+  const options: { id: PackageId | null; label: string; price?: number }[] = [
+    ...PACKAGES.map((p) => ({ id: p.id, label: p.short, price: p.price })),
+    { id: null, label: 'Not sure yet' },
+  ]
+  return (
+    <motion.fieldset variants={fadeUp}>
+      <legend className="flex items-center gap-3">
+        <span className="hud flex h-7 w-7 items-center justify-center rounded-lg bg-copper/10 text-[10px] text-copper ring-1 ring-copper/25">
+          01
+        </span>
+        <span className="hud text-ink">Studio Package</span>
+      </legend>
+      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {options.map((o) => {
+          const on = o.id === value
+          return (
+            <label
+              key={o.id ?? 'none'}
+              className={`relative flex cursor-pointer flex-col gap-1 rounded-xl border px-3.5 py-3 transition-colors ${
+                on ? 'border-copper/70 text-ink' : 'border-white/[0.07] text-muted hover:border-white/20 hover:text-ink'
+              }`}
+            >
+              <input type="radio" name="package" checked={on} onChange={() => onChange(o.id)} className="sr-only" />
+              {on && (
+                <motion.span
+                  layoutId="opt-package"
+                  className="absolute inset-0 rounded-xl bg-copper/[0.09]"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                />
+              )}
+              <span className="relative text-[13.5px] font-medium leading-tight">{o.label}</span>
+              <span className={`relative font-display text-[15px] font-semibold tracking-[-0.02em] ${on ? 'text-copper-light' : 'text-ink/70'}`}>
+                {o.price ? formatINR(o.price) : 'Advise me'}
+              </span>
+            </label>
+          )
+        })}
+      </div>
+    </motion.fieldset>
+  )
+}
+
 export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange: (q: QuoteState) => void }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [car, setCar] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [phoneMsg, setPhoneMsg] = useState<string | null>(null)
-  const pkg = PACKAGES.find((p) => p.id === quote.packageId)
+  const pkg = getPackage(quote.packageId)
   const set = (patch: Partial<QuoteState>) => {
     onChange({ ...quote, ...patch })
     if (status === 'done' || status === 'error') setStatus('idle')
@@ -123,15 +169,14 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
   }
 
   return (
-    <section id="quote" className="relative overflow-hidden bg-obsidian py-24 md:py-36">
-      <div aria-hidden className="absolute -left-32 bottom-0 h-[480px] w-[480px] rounded-full bg-emerald-deep/30 blur-[140px]" />
+    <section id="quote" className="relative bg-obsidian py-24 md:py-36">
       <div className="relative mx-auto max-w-7xl px-5 md:px-8">
         <motion.div variants={stagger(0.08)} initial="hidden" whileInView="show" viewport={inViewOnce}>
           <motion.p variants={fadeUp} className="hud text-copper">
             05 — Instant Quote & Booking
           </motion.p>
           <motion.h2 variants={fadeUp} className="display mt-5 max-w-3xl text-[clamp(2.2rem,5vw,4.2rem)] text-ink">
-            Spec your cabin in <span className="text-copper">three taps</span>.
+            Book your kit in <span className="text-copper">three taps</span>.
           </motion.h2>
         </motion.div>
 
@@ -143,8 +188,8 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
             viewport={{ once: true, amount: 0.2 }}
             className="space-y-10"
           >
-            <OptionGroup step="01" label="Car Segment" options={SEGMENTS} value={quote.segment} onChange={(segment) => set({ segment })} />
-            <OptionGroup step="02" label="Service Focus" options={SERVICES} value={quote.service} onChange={(service) => set({ service })} />
+            <PackagePicker value={quote.packageId} onChange={(packageId) => set({ packageId })} />
+            <OptionGroup step="02" label="Car Segment" options={SEGMENTS} value={quote.segment} onChange={(segment) => set({ segment })} />
             <OptionGroup
               step="03"
               label="Signature Finish"
@@ -190,8 +235,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             className="lg:sticky lg:top-28 lg:self-start"
           >
-            <div className="glass relative overflow-hidden rounded-[28px] p-6 md:p-7">
-              <div aria-hidden className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-copper/20 blur-3xl" />
+            <div className="glass relative overflow-hidden rounded-[6px] p-6 md:p-7">
               <div className="relative flex items-center justify-between">
                 <p className="hud text-muted">Live Specification</p>
                 <motion.p key={specCode(quote)} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="hud text-copper">
@@ -209,8 +253,11 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                   >
                     <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-copper/40 bg-copper/10 px-4 py-3">
                       <div>
-                        <p className="hud text-[9.5px] text-copper">Package · {pkg.index}</p>
+                        <p className="hud text-[9.5px] text-copper">Package · {pkg.index} · {pkg.items} Items</p>
                         <p className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">{pkg.name}</p>
+                        <p className="mt-1 font-display text-[22px] font-bold tracking-[-0.03em] text-copper-light">
+                          {formatINR(pkg.price)}
+                        </p>
                       </div>
                       <button
                         onClick={() => set({ packageId: null })}
@@ -226,8 +273,8 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
 
               <dl className="relative mt-5 divide-y divide-white/[0.06]">
                 {[
+                  ['Package', pkg ? pkg.short : 'Not decided'],
                   ['Car segment', quote.segment],
-                  ['Service focus', quote.service],
                   ['Signature finish', quote.finish],
                   ['Vehicle', car.trim() || '—'],
                 ].map(([k, v]) => (
@@ -331,7 +378,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                 </form>
               </div>
               <p className="relative mt-5 flex items-center gap-2 text-[12px] text-muted">
-                <Car className="h-3.5 w-3.5 text-copper" /> Final quote confirmed after an in-studio inspection.
+                <Car className="h-3.5 w-3.5 text-copper" /> {PRICE_FOOTNOTE}
               </p>
             </div>
           </motion.aside>

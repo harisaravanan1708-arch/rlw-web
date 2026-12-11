@@ -1,18 +1,8 @@
 import { useReducedMotion } from 'framer-motion'
 import { Clock, MapPin, Phone } from 'lucide-react'
-import { NAV_LINKS, STUDIO } from '../lib/brand'
+import { NAV_LINKS, PACKAGES, PRICE_FOOTNOTE, STUDIO, formatINR } from '../lib/brand'
 import { scrollToId } from '../lib/motion'
 import { RlwEmblem } from './Navbar'
-
-const SERVICE_LIST = [
-  'Seat Lining & Covers',
-  'Custom Upholstery',
-  'Acoustic Damping',
-  '7D Luxury Flooring',
-  'Roof Liners',
-  'Ambient Lighting',
-  'Car Accessories',
-]
 
 export function Footer() {
   const reduced = !!useReducedMotion()
@@ -42,14 +32,16 @@ export function Footer() {
         </div>
 
         <div>
-          <p className="hud text-muted">Services</p>
+          <p className="hud text-muted">Studio Kits</p>
           <ul className="mt-5 space-y-2.5">
-            {SERVICE_LIST.map((s) => (
-              <li key={s} className="text-[14px] text-ink/85">
-                {s}
+            {PACKAGES.map((p) => (
+              <li key={p.id} className="flex items-baseline justify-between gap-4 text-[14px] text-ink/85">
+                <span>{p.short}</span>
+                <span className="font-display tabular-nums text-muted">{formatINR(p.price)}</span>
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-[11.5px] text-muted/80">{PRICE_FOOTNOTE}</p>
         </div>
 
         <div>

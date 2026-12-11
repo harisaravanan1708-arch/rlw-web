@@ -1,13 +1,16 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig, useReducedMotion } from 'framer-motion'
-import { FINISH_TO_QUOTE, PACKAGES, type FinishId, type PackageId, type QuoteState } from './lib/brand'
+import { FINISH_TO_QUOTE, type FinishId, type PackageId, type QuoteState } from './lib/brand'
 import { scrollToId } from './lib/motion'
+import { initSmoothScroll } from './lib/smooth'
+import { Atmosphere } from './components/Atmosphere'
+import { Cursor } from './components/Cursor'
 import { Navbar } from './components/Navbar'
 import { HeroSection } from './components/HeroSection'
 import { CraftSection, Marquee } from './components/CraftSection'
 import { BuildStorySection } from './components/BuildStorySection'
 import { BeforeAfterSlider } from './components/BeforeAfterSlider'
-import { PackagesGrid } from './components/PackagesGrid'
+import { PackageExplorer } from './components/PackageExplorer'
 import { QuoteSection } from './components/QuoteSection'
 import { Footer } from './components/Footer'
 
@@ -15,11 +18,12 @@ export default function App() {
   const reduced = !!useReducedMotion()
   const [finish, setFinish] = useState<FinishId>('tan')
   const [quote, setQuote] = useState<QuoteState>({
-    segment: 'Sedan',
-    service: 'Full Interior',
-    finish: 'Tan Copper',
     packageId: null,
+    segment: 'Sedan',
+    finish: 'Tan Copper',
   })
+
+  useEffect(() => initSmoothScroll(), [])
 
   // The hero configurator also seeds the quote finish, so the two stay in sync.
   const onFinish = useCallback((f: FinishId) => {
@@ -27,10 +31,9 @@ export default function App() {
     setQuote((q) => ({ ...q, finish: FINISH_TO_QUOTE[f] }))
   }, [])
 
-  const onSelectPackage = useCallback(
+  const onBook = useCallback(
     (id: PackageId) => {
-      const pkg = PACKAGES.find((p) => p.id === id)
-      setQuote((q) => ({ ...q, packageId: id, service: pkg?.service ?? q.service }))
+      setQuote((q) => ({ ...q, packageId: id }))
       requestAnimationFrame(() => scrollToId('quote', reduced))
     },
     [reduced],
@@ -40,10 +43,12 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <a
         href="#quote"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-copper focus:px-4 focus:py-2 focus:text-obsidian"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-lg focus:bg-copper focus:px-4 focus:py-2 focus:text-obsidian"
       >
         Skip to quote
       </a>
+      <Atmosphere />
+      <Cursor />
       <Navbar />
       <main className="relative">
         <HeroSection finish={finish} onFinish={onFinish} />
@@ -51,7 +56,7 @@ export default function App() {
         <CraftSection />
         <BuildStorySection finish={finish} />
         <BeforeAfterSlider />
-        <PackagesGrid onSelect={onSelectPackage} selected={quote.packageId} />
+        <PackageExplorer finish={finish} selected={quote.packageId} onBook={onBook} />
         <QuoteSection quote={quote} onChange={setQuote} />
       </main>
       <Footer />
