@@ -186,6 +186,27 @@ export function buildWhatsAppLink(q: QuoteState, d: EnquiryDetails = {}): string
   return `https://wa.me/${STUDIO.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
 }
 
+/** Mirrors the `phone_format` check constraint in supabase/schema.sql. */
+const PHONE_DB_RE = /^[0-9 +()-]{10,20}$/
+
+/** Turns stray separators (dots, underscores, slashes) into spaces and collapses whitespace. */
+export function normalizePhone(raw: string): string {
+  return raw
+    .replace(/[._/\\]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** Returns a user-facing error for an invalid phone number, or null if it is valid (expects a normalized value). */
+export function phoneError(phone: string): string | null {
+  const digits = phone.replace(/\D/g, '').length
+  if (digits < 10 || digits > 13) return 'Enter a phone number with 10–13 digits.'
+  if (!PHONE_DB_RE.test(phone)) return 'Use only digits, spaces, +, ( ) or - in the phone number.'
+  return null
+}
+
+export class PhoneFormatError extends Error {}
+
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '')
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
@@ -199,6 +220,9 @@ export async function requestCallback(payload: QuoteState & EnquiryDetails): Pro
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     throw new Error('Enquiry service is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).')
   }
+  const phone = normalizePhone(payload.phone ?? '')
+  const issue = phoneError(phone)
+  if (issue) throw new PhoneFormatError(issue)
   const pkg = PACKAGES.find((p) => p.id === payload.packageId)
   const res = await fetch(`${SUPABASE_URL}/rest/v1/website_enquiries`, {
     method: 'POST',
@@ -210,7 +234,7 @@ export async function requestCallback(payload: QuoteState & EnquiryDetails): Pro
     },
     body: JSON.stringify({
       customer_name: payload.name?.trim().slice(0, 120) || null,
-      phone: (payload.phone ?? '').trim().slice(0, 20),
+      phone,
       car_segment: payload.segment,
       service_focus: payload.service,
       finish: payload.finish,

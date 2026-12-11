@@ -7,6 +7,9 @@ import {
   SEGMENTS,
   SERVICES,
   buildWhatsAppLink,
+  PhoneFormatError,
+  normalizePhone,
+  phoneError as getPhoneError,
   requestCallback,
   specCode,
   type QuoteState,
@@ -86,7 +89,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
   const [phone, setPhone] = useState('')
   const [car, setCar] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
-  const [phoneError, setPhoneError] = useState(false)
+  const [phoneMsg, setPhoneMsg] = useState<string | null>(null)
   const pkg = PACKAGES.find((p) => p.id === quote.packageId)
   const set = (patch: Partial<QuoteState>) => {
     onChange({ ...quote, ...patch })
@@ -96,17 +99,24 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
 
   const submitCallback = async (e: FormEvent) => {
     e.preventDefault()
-    const digits = phone.replace(/\D/g, '')
-    if (digits.length < 10 || digits.length > 13) {
-      setPhoneError(true)
+    const normalized = normalizePhone(phone)
+    if (normalized !== phone) setPhone(normalized)
+    const issue = getPhoneError(normalized)
+    if (issue) {
+      setPhoneMsg(issue)
       return
     }
-    setPhoneError(false)
+    setPhoneMsg(null)
     setStatus('sending')
     try {
-      await requestCallback({ ...quote, name: name.trim(), phone: phone.trim(), car: car.trim() })
+      await requestCallback({ ...quote, name: name.trim(), phone: normalized, car: car.trim() })
       setStatus('done')
     } catch (err) {
+      if (err instanceof PhoneFormatError) {
+        setPhoneMsg(err.message)
+        setStatus('idle')
+        return
+      }
       if (import.meta.env.DEV) console.error('[RLW] callback request failed:', err)
       setStatus('error')
     }
@@ -159,11 +169,12 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                     placeholder={f.ph}
                     onChange={(e) => {
                       f.set(e.target.value)
-                      if (f.id === 'q-phone') setPhoneError(false)
+                      if (f.id === 'q-phone') setPhoneMsg(null)
                     }}
-                    aria-invalid={f.id === 'q-phone' && phoneError}
+                    aria-invalid={f.id === 'q-phone' && !!phoneMsg}
+                    aria-describedby={f.id === 'q-phone' && phoneMsg ? 'q-phone-error' : undefined}
                     className={`mt-2 w-full rounded-xl border bg-studio px-4 py-3 text-[14px] text-ink placeholder:text-zinc-600 focus:border-copper/70 focus:outline-none ${
-                      f.id === 'q-phone' && phoneError ? 'border-red-400/70' : 'border-white/[0.08]'
+                      f.id === 'q-phone' && phoneMsg ? 'border-red-400/70' : 'border-white/[0.08]'
                     }`}
                   />
                 </label>
@@ -312,9 +323,9 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                       We couldn't send your request just now. Please try again, or use WhatsApp above.
                     </p>
                   )}
-                  {phoneError && (
-                    <p role="alert" className="mt-2 text-[12.5px] text-red-300">
-                      Add a valid phone number above so we can call you back.
+                  {phoneMsg && (
+                    <p role="alert" id="q-phone-error" className="mt-2 text-[12.5px] text-red-300">
+                      {phoneMsg}
                     </p>
                   )}
                 </form>
