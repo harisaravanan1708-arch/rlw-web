@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Html, Lightformer } from '@react-three/drei'
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import type { FinishId, ZoneId } from '../../lib/brand'
 import type { DragState } from '../useDragYaw'
@@ -45,7 +45,7 @@ const STORY_KEYS: { at: number; shot: Shot; zone: ZoneId }[] = [
   { at: 0.26, shot: { pos: v(2.4, 2.0, -1.7), tgt: v(0.45, 0.6, 0.0) }, zone: 'seats-floor' },
   { at: 0.42, shot: SHOTS.doors, zone: 'doors' },
   { at: 0.6, shot: { pos: v(4.4, 1.1, -0.6), tgt: v(1.3, 0.45, 0.2) }, zone: 'doors' },
-  { at: 0.76, shot: SHOTS.roof, zone: 'roof' },
+  { at: 0.76, shot: { pos: v(3.3, 3.5, 1.5), tgt: v(0.0, 1.9, -0.3) }, zone: 'roof' },
   { at: 1.0, shot: SHOTS.cockpit, zone: 'cockpit' },
 ]
 
@@ -187,6 +187,8 @@ export default function CarInteriorScene({
   const model = useRef<THREE.Group>(null)
   const rim = useRef<THREE.PointLight>(null)
   const pin = useRef<THREE.Group>(null)
+  const pinEl = useRef<HTMLDivElement>(null)
+  const showPin = mode === 'explorer' && !!focus
   // R3F force-loses the context when we deliberately unmount; only report losses while mounted.
   const mounted = useRef(true)
   useEffect(() => {
@@ -197,6 +199,7 @@ export default function CarInteriorScene({
   }, [])
 
   return (
+    <div className="relative h-full w-full">
     <Canvas
       dpr={[1, 1.75]}
       frameloop={active ? 'always' : 'never'}
@@ -243,27 +246,49 @@ export default function CarInteriorScene({
 
       <group ref={model}>
         <CabinModel finish={finish} signals={signals} />
-        {mode === 'explorer' && focus && <Pin pin={pin} label={pinLabel} />}
+        <group ref={pin} />
       </group>
 
       <ContactShadows position={[0, -0.048, 0]} scale={8} blur={2.6} far={3} opacity={0.65} resolution={512} color="#000000" />
+      {showPin && <PinProjector pin={pin} el={pinEl} />}
     </Canvas>
+    {showPin && <PinMarker ref={pinEl} label={pinLabel} />}
+    </div>
   )
 }
 
-/** Explorer marker pinned to the focused zone (rotates with the model). */
-function Pin({ pin, label }: { pin: RefObject<THREE.Group | null>; label?: string }) {
+/**
+ * Explorer marker. A plain DOM overlay beside the canvas (not drei <Html>, whose separate
+ * React root threw removeChild errors when the stage unmounted); projected every frame.
+ */
+const _p = new THREE.Vector3()
+function PinProjector({ pin, el }: { pin: RefObject<THREE.Group | null>; el: RefObject<HTMLDivElement | null> }) {
+  useFrame(({ camera, size }) => {
+    const g = pin.current
+    const node = el.current
+    if (!g || !node) return
+    g.getWorldPosition(_p).project(camera)
+    const visible = _p.z < 1 && Math.abs(_p.x) < 1.1 && Math.abs(_p.y) < 1.1
+    const x = ((_p.x + 1) / 2) * size.width
+    const y = ((1 - _p.y) / 2) * size.height
+    node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-6px, -50%)`
+    node.style.opacity = visible ? '1' : '0'
+  })
+  return null
+}
+
+function PinMarker({ ref, label }: { ref: RefObject<HTMLDivElement | null>; label?: string }) {
   return (
-    <group ref={pin}>
-          <Html center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-            <div className="flex items-center gap-2 whitespace-nowrap">
-              <span className="relative flex h-3 w-3">
-                <span className="absolute inset-0 animate-ping rounded-full bg-copper/70" />
-                <span className="relative h-3 w-3 rounded-full border-2 border-copper-light bg-obsidian" />
-              </span>
-              {label && <span className="hud rounded-full bg-obsidian/80 px-2 py-1 text-[9.5px] text-copper-light ring-1 ring-copper/40">{label}</span>}
-            </div>
-          </Html>
-    </group>
+    <div
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none absolute left-0 top-0 z-20 flex items-center gap-2 whitespace-nowrap opacity-0 transition-opacity duration-300 will-change-transform"
+    >
+      <span className="relative flex h-3 w-3">
+        <span className="absolute inset-0 animate-ping rounded-full bg-copper/70" />
+        <span className="relative h-3 w-3 rounded-full border-2 border-copper-light bg-obsidian" />
+      </span>
+      {label && <span className="hud rounded-full bg-obsidian/80 px-2 py-1 text-[9.5px] text-copper-light ring-1 ring-copper/40">{label}</span>}
+    </div>
   )
 }

@@ -45,7 +45,7 @@ export function PackageExplorer({
             </motion.h2>
           </div>
           <motion.p variants={fadeUp} className="self-end text-[15px] leading-relaxed text-muted lg:col-span-5">
-            Pick a kit on the right and the cabin turns to show its zone, with the layers we replace pulled apart. Prices
+            Pick a kit from the list and the cabin turns to show its zone, with the layers we replace pulled apart. Prices
             are transparent kit prices.
           </motion.p>
         </motion.header>
@@ -93,7 +93,7 @@ export function PackageExplorer({
                     <span className="hud rounded-full bg-copper px-2.5 py-1 text-[10px] font-semibold text-obsidian">
                       Zone {active.index}
                     </span>
-                    <span className="hud text-[10px] text-ink">{active.zoneLabel}</span>
+                    <span className="hud hidden text-[10px] text-ink sm:inline">{active.zoneLabel}</span>
                   </div>
                   <div className="glass absolute right-5 top-5 rounded-xl px-4 py-3 text-right">
                     <p className="hud text-[9.5px] text-muted">Kit price</p>
