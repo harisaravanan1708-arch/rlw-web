@@ -93,11 +93,11 @@ export function BeforeAfterSlider() {
           className="flex flex-col justify-between gap-6 md:flex-row md:items-end"
         >
           <div>
-            <motion.p variants={fadeUp} className="hud text-copper">
+            <motion.p variants={fadeUp} className="hud text-copper-ink">
               03 — Before / After
             </motion.p>
             <motion.h2 variants={fadeUp} className="display mt-5 max-w-3xl text-[clamp(2.2rem,5vw,4.2rem)] text-ink">
-              From factory stock to <span className="text-copper">signature</span>.
+              From factory stock to <span className="text-copper-ink">signature</span>.
             </motion.h2>
           </div>
           <motion.p variants={fadeUp} className="max-w-sm text-[15px] leading-relaxed text-muted">
@@ -119,7 +119,7 @@ export function BeforeAfterSlider() {
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            className="relative aspect-[4/5] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[4px] ring-1 ring-white/10 sm:aspect-[16/10]"
+            className="relative aspect-[4/5] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[4px] ring-1 ring-ink/10 sm:aspect-[16/10]"
           >
             {/* BEFORE */}
             <SmartImage
@@ -145,7 +145,7 @@ export function BeforeAfterSlider() {
               <span className="sm:hidden">Factory Stock</span>
               <span className="hidden sm:inline">Factory Stock Interior</span>
             </div>
-            <div className="hud pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-copper px-3 py-1.5 text-[10px] font-semibold text-obsidian sm:right-4 sm:top-4">
+            <div className="hud pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-crimson px-3 py-1.5 text-[10px] font-semibold text-white sm:right-4 sm:top-4">
               <span className="sm:hidden">RLW Signature</span>
               <span className="hidden sm:inline">RLW Signature Custom Lining</span>
             </div>
@@ -186,7 +186,7 @@ export function BeforeAfterSlider() {
                           h.y > 70 ? 'bottom-6' : 'top-6'
                         } ${h.x > 70 ? 'right-0' : '-left-4'}`}
                       >
-                        <p className="hud text-[10px] text-copper">Spec detail</p>
+                        <p className="hud text-[10px] text-copper-ink">Spec detail</p>
                         <p className="mt-1 font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">{h.title}</p>
                         <p className="mt-1 text-[13px] leading-relaxed text-muted">{h.body}</p>
                       </motion.div>
@@ -208,7 +208,7 @@ export function BeforeAfterSlider() {
                 aria-valuenow={posState}
                 aria-valuetext={`${posState}% factory stock, ${100 - posState}% RLW custom`}
                 onKeyDown={onKey}
-                className="pointer-events-auto absolute top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-copper/60 bg-obsidian/70 text-copper-light shadow-[0_10px_40px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+                className="pointer-events-auto absolute top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-copper/60 bg-obsidian/70 text-copper-ink shadow-[0_10px_40px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl"
               >
                 <MoveHorizontal className="h-5 w-5" />
               </div>

@@ -36,6 +36,8 @@ export const ZONE_ANCHOR: Record<ZoneId, [number, number, number]> = {
 export interface CabinSignals {
   /** 0…1 focus weight per part (lerped by the rig). */
   weights: Record<PartId, number>
+  /** 0 = closed showroom exterior, 1 = ghosted cut-away shell (lerped by the rig). */
+  reveal: number
 }
 
 export const emptyWeights = (): Record<PartId, number> =>
@@ -49,8 +51,8 @@ function makePartMats(finish: FinishId) {
     leather: new THREE.MeshPhysicalMaterial({
       color: f.leather,
       roughness: f.roughness,
-      sheen: 1,
-      sheenRoughness: 0.45,
+      sheen: 0.35,
+      sheenRoughness: 0.5,
       sheenColor: new THREE.Color(f.sheen),
       clearcoat: 0.25,
       clearcoatRoughness: 0.55,
@@ -58,8 +60,8 @@ function makePartMats(finish: FinishId) {
     insert: new THREE.MeshPhysicalMaterial({
       color: f.insert,
       roughness: f.roughness + 0.08,
-      sheen: 1,
-      sheenRoughness: 0.6,
+      sheen: 0.3,
+      sheenRoughness: 0.65,
       sheenColor: new THREE.Color(f.sheen),
     }),
     stitch: new THREE.MeshStandardMaterial({
@@ -69,27 +71,28 @@ function makePartMats(finish: FinishId) {
       emissive: new THREE.Color(f.stitch),
       emissiveIntensity: 0.35,
     }),
+    /** Woven / Alcantara headliner. */
     fabric: new THREE.MeshPhysicalMaterial({
-      color: '#2f2a26',
-      roughness: 0.95,
+      color: '#cfcac2',
+      roughness: 0.96,
       sheen: 1,
-      sheenRoughness: 0.8,
-      sheenColor: new THREE.Color('#8a8079'),
+      sheenRoughness: 0.85,
+      sheenColor: new THREE.Color('#ffffff'),
     }),
     carbon: new THREE.MeshStandardMaterial({ color: '#161619', metalness: 0.45, roughness: 0.5 }),
     /** Translucent "cut-away" body panels on the camera side. */
     ghost: new THREE.MeshPhysicalMaterial({
-      color: '#2a2b30',
+      color: '#8b93a1',
       metalness: 0.2,
       roughness: 0.25,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.2,
       depthWrite: false,
     }),
     chrome: new THREE.MeshStandardMaterial({ color: '#c9c9cf', metalness: 1, roughness: 0.16 }),
     rubber: new THREE.MeshStandardMaterial({ color: '#0c0c0e', roughness: 0.75 }),
     damper: new THREE.MeshStandardMaterial({ color: '#5b5d63', metalness: 0.8, roughness: 0.38 }),
-    foam: new THREE.MeshStandardMaterial({ color: '#123D32', roughness: 0.95 }),
+    foam: new THREE.MeshStandardMaterial({ color: '#3b3f47', roughness: 0.95 }),
     mat: new THREE.MeshStandardMaterial({ color: '#141416', roughness: 0.6 }),
     tile: new THREE.MeshPhysicalMaterial({ color: '#24170f', roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.4 }),
   }
@@ -135,7 +138,7 @@ interface Ctx {
   mats: Record<PartId, PartMats>
   geos: Geos
   signals: RefObject<CabinSignals>
-  glow: { copper: THREE.MeshBasicMaterial; emerald: THREE.MeshBasicMaterial; screen: THREE.MeshBasicMaterial; dome: THREE.MeshBasicMaterial }
+  glow: { copper: THREE.MeshBasicMaterial; accent: THREE.MeshBasicMaterial; screen: THREE.MeshBasicMaterial; dome: THREE.MeshBasicMaterial }
 }
 const CabinCtx = createContext<Ctx | null>(null)
 const useCabin = () => {
@@ -434,7 +437,7 @@ function Cockpit() {
           <boxGeometry args={[0.42, 0.23, 0.004]} />
         </mesh>
         {/* ambient trim line */}
-        <mesh material={glow.emerald} position={[0, 0.74, -1.155]}>
+        <mesh material={glow.accent} position={[0, 0.74, -1.155]}>
           <boxGeometry args={[2.0, 0.008, 0.008]} />
         </mesh>
         {[-0.85, -0.3, 0.3, 0.85].map((x) => (
@@ -485,7 +488,7 @@ function Console() {
         <sphereGeometry args={[0.04, 20, 16]} />
       </mesh>
       {[-1, 1].map((s) => (
-        <mesh key={s} material={glow.emerald} position={[s * 0.123, 0.36, -0.38]}>
+        <mesh key={s} material={glow.accent} position={[s * 0.123, 0.36, -0.38]}>
           <boxGeometry args={[0.006, 0.006, 0.96]} />
         </mesh>
       ))}
@@ -506,7 +509,7 @@ export function CabinModel({ finish, signals }: { finish: FinishId; signals: Ref
   const glow = useMemo(
     () => ({
       copper: new THREE.MeshBasicMaterial({ color: '#e7a06a', toneMapped: false }),
-      emerald: new THREE.MeshBasicMaterial({ color: '#3fd1a6', toneMapped: false }),
+      accent: new THREE.MeshBasicMaterial({ color: '#ff2a45', toneMapped: false }),
       screen: new THREE.MeshBasicMaterial({ color: '#0f3a30', toneMapped: false }),
       dome: new THREE.MeshBasicMaterial({ color: '#ffe2c2', toneMapped: false }),
     }),
@@ -557,16 +560,6 @@ export function CabinModel({ finish, signals }: { finish: FinishId; signals: Ref
 
   return (
     <CabinCtx.Provider value={{ mats, geos, signals, glow }}>
-      {/* studio floor */}
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.052} receiveShadow>
-        <circleGeometry args={[3.8, 96]} />
-        <meshStandardMaterial color="#0c0c0f" metalness={0.2} roughness={0.85} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.05}>
-        <ringGeometry args={[3.4, 3.412, 160]} />
-        <meshBasicMaterial color="#B87948" transparent opacity={0.4} />
-      </mesh>
-
       <FloorLayers />
       <Part id="seats" explode={[0, 0.32, 0]}>
         <BucketSeat position={[0.55, 0.06, -0.12]} />

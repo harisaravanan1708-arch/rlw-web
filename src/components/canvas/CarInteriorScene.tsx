@@ -6,6 +6,8 @@ import type { FinishId, ZoneId } from '../../lib/brand'
 import type { DragState } from '../useDragYaw'
 import { damp, smoothstep } from '../../lib/motion'
 import { CabinModel, PART_IDS, ZONE_ANCHOR, ZONE_PARTS, emptyWeights, type CabinSignals } from './CabinModel'
+import { CarBody } from './CarBody'
+import { GROUND_Y } from './carProfile'
 
 export type SceneMode = 'hero' | 'story' | 'explorer'
 
@@ -30,7 +32,7 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 
 /** Camera framing per zone (cabin faces −Z; camera mostly on the cut-away +X side). */
 const SHOTS: Record<ZoneId | 'overview', Shot> = {
-  overview: { pos: v(4.9, 2.45, -2.3), tgt: v(0, 0.75, 0.2) },
+  overview: { pos: v(9.6, 3.1, -9.4), tgt: v(0, 0.6, -0.3) },
   roof: { pos: v(2.7, 1.3, -0.2), tgt: v(-0.25, 1.95, 0.35) },
   pillars: { pos: v(2.9, 1.7, -0.3), tgt: v(-1.0, 1.5, 0.35) },
   'seats-floor': { pos: v(2.9, 2.6, -2.2), tgt: v(0.15, 0.45, 0.15) },
@@ -88,7 +90,7 @@ function Rig({
     const { width: w, height: h } = size
     const wide = w / h > 1.15
     if (mode === 'hero') {
-      if (wide) camera.setViewOffset(w, h, -w * 0.17, 0, w, h)
+      if (wide) camera.setViewOffset(w, h, -w * 0.2, 0, w, h)
       else camera.setViewOffset(w, h, 0, -h * 0.06, w, h)
     } else if (mode === 'story') {
       if (w >= 1024) camera.setViewOffset(w, h, -w * 0.14, 0, w, h)
@@ -121,7 +123,7 @@ function Rig({
     }
 
     // Narrow / portrait viewports: dolly out along the view direction so the subject fits.
-    const dolly = (aspect < 0.8 ? 1.55 : aspect < 1.25 ? 1.22 : 1) * (mode === 'explorer' && zone !== 'cockpit' ? 1.3 : 1)
+    const dolly = (aspect < 0.8 ? (mode === 'hero' ? 1.85 : 1.55) : aspect < 1.25 ? 1.22 : 1) * (mode === 'explorer' && zone !== 'cockpit' ? 1.3 : 1)
     if (dolly !== 1) tmp.pos.sub(tmp.tgt).multiplyScalar(dolly).add(tmp.tgt)
 
     // Focus weights per part.
@@ -130,6 +132,10 @@ function Rig({
       const target = active.includes(id) ? 1 : 0
       s.weights[id] += (target - s.weights[id]) * damp(3, dt)
     }
+
+    // Exterior → cut-away: the hero opens the shell as you scroll; story/explorer stay opened.
+    const revealTarget = mode === 'hero' ? smoothstep(0.2, 0.85, p) : 1
+    s.reveal += (revealTarget - s.reveal) * damp(2.4, dt)
 
     // Copper rim highlight follows the focused zone.
     if (rim.current) {
@@ -183,7 +189,7 @@ export default function CarInteriorScene({
   reducedMotion,
   onContextLost,
 }: CarInteriorSceneProps) {
-  const signals = useRef<CabinSignals>({ weights: emptyWeights() })
+  const signals = useRef<CabinSignals>({ weights: emptyWeights(), reveal: mode === 'hero' ? 0 : 1 })
   const model = useRef<THREE.Group>(null)
   const rim = useRef<THREE.PointLight>(null)
   const pin = useRef<THREE.Group>(null)
@@ -208,7 +214,7 @@ export default function CarInteriorScene({
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0)
         gl.toneMapping = THREE.ACESFilmicToneMapping
-        gl.toneMappingExposure = 1.05
+        gl.toneMappingExposure = 0.92
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
           if (mounted.current) onContextLost?.()
@@ -229,27 +235,33 @@ export default function CarInteriorScene({
         pin={pin}
       />
 
-      <ambientLight intensity={0.14} />
-      <spotLight position={[3.5, 6.5, 3.5]} angle={0.55} penumbra={0.85} intensity={95} decay={2} color="#fff3e6" />
-      <pointLight position={[-3.4, 2.8, -2.8]} intensity={26} decay={2} color="#B87948" />
-      <pointLight position={[3.2, 1.4, -3.2]} intensity={16} decay={2} color="#1F6E5A" />
-      <pointLight position={[0, 1.7, 0.3]} intensity={1.6} decay={2} color="#ffe2c2" />
+      <hemisphereLight args={['#ffffff', '#d5d9e0', 0.45]} />
+      <directionalLight position={[4, 9, -3]} intensity={1.1} color="#ffffff" />
+      <directionalLight position={[-6, 4, 5]} intensity={0.3} color="#f1f4f8" />
+      <pointLight position={[0, 1.7, 0.3]} intensity={2.4} decay={2} color="#fff4e8" />
       <pointLight ref={rim} position={[1, 2, 1]} intensity={0} distance={4} decay={2} color="#d98a52" />
 
-      {/* Local, procedural environment — no HDR download. */}
-      <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={2.2} position={[0, 5, -1]} rotation-x={Math.PI / 2} scale={[6, 3, 1]} />
-        <Lightformer form="rect" intensity={1.6} color="#B87948" position={[-5, 1.5, 0]} rotation-y={Math.PI / 2} scale={[5, 2, 1]} />
-        <Lightformer form="rect" intensity={1.1} color="#1F6E5A" position={[5, 1, -1]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} />
-        <Lightformer form="ring" intensity={0.8} position={[2, 2, 5]} scale={2} />
+      {/* White cyclorama studio: overhead softbox strips + side panels, all local (no HDR download). */}
+      <Environment resolution={256} frames={1} background={false} environmentIntensity={0.75}>
+        <color attach="background" args={['#c9ced6']} />
+        {[-3, -1, 1, 3].map((z) => (
+          <Lightformer key={z} form="rect" intensity={2} position={[0, 6, z]} rotation-x={Math.PI / 2} scale={[9, 0.7, 1]} />
+        ))}
+        <Lightformer form="rect" intensity={1} position={[-8, 2, 0]} rotation-y={Math.PI / 2} scale={[14, 3, 1]} />
+        <Lightformer form="rect" intensity={1} position={[8, 2, 0]} rotation-y={-Math.PI / 2} scale={[14, 3, 1]} />
+        {/* dark studio floor in the reflections gives the paint its shape */}
+        <Lightformer form="rect" intensity={1} color="#1e2229" position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[30, 30, 1]} />
+        <Lightformer form="rect" intensity={0.8} color="#ffe9d6" position={[0, 2, -9]} scale={[12, 3, 1]} />
+        <Lightformer form="ring" intensity={1.2} position={[4, 3, 6]} scale={2.5} />
       </Environment>
 
       <group ref={model}>
         <CabinModel finish={finish} signals={signals} />
+        <CarBody signals={signals} />
+        <ContactShadows position={[0, GROUND_Y + 0.005, -0.3]} scale={[7, 12]} blur={2.2} far={3.2} opacity={0.5} resolution={512} color="#0f172a" />
         <group ref={pin} />
       </group>
 
-      <ContactShadows position={[0, -0.048, 0]} scale={8} blur={2.6} far={3} opacity={0.65} resolution={512} color="#000000" />
       {showPin && <PinProjector pin={pin} el={pinEl} />}
     </Canvas>
     {showPin && <PinMarker ref={pinEl} label={pinLabel} />}

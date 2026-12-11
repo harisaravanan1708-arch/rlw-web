@@ -13,7 +13,7 @@ export function RlwEmblem({ className = 'h-9 w-9' }: { className?: string }) {
           <stop offset="100%" stopColor="#7A4A28" />
         </linearGradient>
       </defs>
-      <path d="M24 2.5 43 13.25v21.5L24 45.5 5 34.75v-21.5Z" fill="#0d0d10" stroke="url(#rlw-emblem)" strokeWidth="1.6" />
+      <path d="M24 2.5 43 13.25v21.5L24 45.5 5 34.75v-21.5Z" fill="#0f172a" stroke="url(#rlw-emblem)" strokeWidth="1.6" />
       <path d="M24 7.5 38.6 15.75v16.5L24 40.5 9.4 32.25v-16.5Z" fill="none" stroke="#B87948" strokeOpacity="0.8" strokeWidth="0.9" strokeDasharray="2.2 1.6" />
       <text
         x="24"
@@ -83,7 +83,7 @@ export function Navbar() {
       <nav
         aria-label="Primary"
         className={`relative mx-auto flex max-w-7xl items-center justify-between gap-4 overflow-hidden rounded-2xl px-3 py-2.5 transition-[background,box-shadow] duration-500 md:px-4 ${
-          scrolled ? 'glass shadow-[0_20px_60px_-20px_rgba(0,0,0,0.8)]' : 'border border-transparent bg-transparent'
+          scrolled ? 'glass shadow-[0_20px_50px_-12px_rgba(15,23,42,0.12)]' : 'border border-transparent bg-transparent'
         }`}
       >
         <a
@@ -98,7 +98,7 @@ export function Navbar() {
           <RlwEmblem />
           <span className="flex flex-col leading-none">
             <span className="font-display text-[15px] font-bold tracking-[-0.02em] text-ink">Raja Lining Works</span>
-            <span className="hud mt-1 hidden text-[9.5px] text-copper sm:block">Precision Auto Interiors</span>
+            <span className="hud mt-1 hidden text-[9.5px] text-copper-ink sm:block">Precision Auto Interiors</span>
           </span>
         </a>
 
@@ -118,7 +118,7 @@ export function Navbar() {
                 {active === l.id && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 -z-10 rounded-full bg-white/[0.06] ring-1 ring-copper/30"
+                    className="absolute inset-0 -z-10 rounded-full bg-ink/[0.06] ring-1 ring-copper/30"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -135,9 +135,9 @@ export function Navbar() {
             onPointerMove={magnet.onPointerMove}
             onPointerLeave={magnet.onPointerLeave}
             onClick={() => go('quote')}
-            className="group relative hidden items-center gap-2 overflow-hidden rounded-full bg-copper px-4 py-2.5 text-[13px] font-semibold text-obsidian shadow-[0_8px_30px_-8px_rgba(184,121,72,0.8)] sm:inline-flex"
+            className="group relative hidden items-center gap-2 overflow-hidden rounded-full bg-crimson px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_8px_30px_-8px_rgba(200,16,46,0.45)] sm:inline-flex"
           >
-            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-ink/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             Book Studio Visit
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </motion.button>
@@ -178,15 +178,15 @@ export function Navbar() {
                   e.preventDefault()
                   go(l.id)
                 }}
-                className="flex items-center justify-between rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-white/5"
+                className="flex items-center justify-between rounded-xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-ink/5"
               >
                 <span>{l.label}</span>
-                <span className="hud text-copper">0{i + 1}</span>
+                <span className="hud text-copper-ink">0{i + 1}</span>
               </a>
             ))}
             <button
               onClick={() => go('quote')}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-copper px-4 py-3 text-[14px] font-semibold text-obsidian sm:hidden"
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-crimson px-4 py-3 text-[14px] font-semibold text-white sm:hidden"
             >
               Book Studio Visit <ArrowUpRight className="h-4 w-4" />
             </button>

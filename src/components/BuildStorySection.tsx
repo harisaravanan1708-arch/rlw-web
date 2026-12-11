@@ -10,7 +10,7 @@ import {
 } from 'framer-motion'
 import type { FinishId } from '../lib/brand'
 import { SceneStage } from './canvas/SceneStage'
-import { SeatIllustration } from './StudioIllustrations'
+import { CarBlueprint } from './CarBlueprint'
 import { useDragYaw } from './useDragYaw'
 
 const CHAPTERS = [
@@ -58,7 +58,7 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
 
   const fallback = (
     <div className="absolute inset-0 flex items-center justify-center lg:justify-end lg:pr-[10vw]">
-      <SeatIllustration className="h-[60vh] w-auto opacity-80" />
+      <CarBlueprint finish={finish} className="h-auto w-[100vw] max-w-none lg:w-[56vw]" />
     </div>
   )
 
@@ -83,8 +83,8 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
         {/* section label + chapter rail */}
         <div className="absolute inset-x-0 top-[92px] z-20 md:top-[108px]">
           <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 md:px-8">
-            <p className="hud shrink-0 text-copper">02 — Build Story</p>
-            <div className="relative h-px flex-1 bg-white/10">
+            <p className="hud shrink-0 text-copper-ink">02 — Build Story</p>
+            <div className="relative h-px flex-1 bg-ink/10">
               <motion.div style={{ scaleX: rail }} className="absolute inset-0 origin-left bg-copper" />
             </div>
             <ol className="flex shrink-0 gap-1.5">
@@ -92,7 +92,7 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
                 <li
                   key={c.n}
                   className={`hud rounded-full px-2.5 py-1 text-[10px] transition-colors duration-500 ${
-                    chapter === i ? 'bg-copper text-obsidian' : 'text-muted ring-1 ring-white/10'
+                    chapter === i ? 'bg-crimson text-white' : 'text-muted ring-1 ring-ink/10'
                   }`}
                   aria-current={chapter === i ? 'step' : undefined}
                 >
@@ -107,7 +107,7 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
         <div className="absolute inset-x-0 bottom-6 z-20 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="relative min-h-[270px] lg:min-h-[420px] lg:w-[440px]">
-              <motion.article style={c1} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <motion.article style={c1} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:-left-6 lg:-right-6 lg:-top-6 lg:p-6">
                 <ChapterHead i={0} />
                 <p className="mt-4 text-[15px] leading-relaxed text-muted">
                   Seats are stripped to the frame, bolsters re-foamed on high-density cores, then wrapped in tailored PU
@@ -116,7 +116,7 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
                 <Spec items={['PU leather upholstery', 'HD bolster foam', '7D floor lining']} />
               </motion.article>
 
-              <motion.article style={c2} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <motion.article style={c2} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:-left-6 lg:-right-6 lg:-top-6 lg:p-6">
                 <ChapterHead i={1} />
                 <p className="mt-4 text-[15px] leading-relaxed text-muted">
                   Each door is opened up and layered: butyl sheet on the skin, foam behind the card, then a leatherette
@@ -130,25 +130,25 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
                 </div>
               </motion.article>
 
-              <motion.article style={c3} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:top-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <motion.article style={c3} className="glass absolute inset-x-0 bottom-0 rounded-2xl p-6 lg:bottom-auto lg:-left-6 lg:-right-6 lg:-top-6 lg:p-6">
                 <ChapterHead i={2} />
                 <p className="mt-4 text-[15px] leading-relaxed text-muted">
                   The headliner is dropped and re-skinned with high-temp adhesive, pillars re-wrapped, beading re-seated.
                   Up front, the dash is UV-conditioned and the wheel hand-stitched.
                 </p>
-                <ul className="mt-5 border-t border-white/10">
+                <ul className="mt-5 border-t border-ink/10">
                   {[
                     { id: 'roof', label: 'Roof liner · pillars · beading' },
                     { id: 'cockpit', label: 'Dashboard hood · steering wrap' },
                   ].map((r) => (
                     <li
                       key={r.id}
-                      className={`flex items-center justify-between border-b border-white/10 py-2.5 text-[14px] transition-colors duration-500 ${
+                      className={`flex items-center justify-between border-b border-ink/10 py-2.5 text-[14px] transition-colors duration-500 ${
                         sub === r.id ? 'text-ink' : 'text-muted/60'
                       }`}
                     >
                       {r.label}
-                      <span className={`h-1.5 w-1.5 rounded-full transition-colors ${sub === r.id ? 'bg-copper' : 'bg-white/15'}`} />
+                      <span className={`h-1.5 w-1.5 rounded-full transition-colors ${sub === r.id ? 'bg-copper' : 'bg-ink/15'}`} />
                     </li>
                   ))}
                 </ul>
@@ -169,10 +169,10 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
                   <motion.path d="M70 470 C 90 300, 60 180, 150 40" stroke="#fff" strokeWidth="10" style={{ pathLength: stitchB }} />
                 </mask>
               </defs>
-              <path d="M40 470 C 60 300, 30 180, 120 40" stroke="#B87948" strokeOpacity="0.12" strokeWidth="2" />
-              <path d="M70 470 C 90 300, 60 180, 150 40" stroke="#B87948" strokeOpacity="0.12" strokeWidth="2" />
-              <path d="M40 470 C 60 300, 30 180, 120 40" stroke="#E7A06A" strokeWidth="3" strokeDasharray="10 7" strokeLinecap="round" mask="url(#stitch-mask-a)" />
-              <path d="M70 470 C 90 300, 60 180, 150 40" stroke="#E7A06A" strokeWidth="3" strokeDasharray="10 7" strokeLinecap="round" mask="url(#stitch-mask-b)" />
+              <path d="M40 470 C 60 300, 30 180, 120 40" stroke="#0F172A" strokeOpacity="0.08" strokeWidth="2" />
+              <path d="M70 470 C 90 300, 60 180, 150 40" stroke="#0F172A" strokeOpacity="0.08" strokeWidth="2" />
+              <path d="M40 470 C 60 300, 30 180, 120 40" stroke="#B87948" strokeWidth="3" strokeDasharray="10 7" strokeLinecap="round" mask="url(#stitch-mask-a)" />
+              <path d="M70 470 C 90 300, 60 180, 150 40" stroke="#B87948" strokeWidth="3" strokeDasharray="10 7" strokeLinecap="round" mask="url(#stitch-mask-b)" />
             </svg>
             {[
               { t: '18%', l: '30%', k: 'Seam', v: 'Double-needle' },
@@ -188,12 +188,12 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
               {[0, 1, 2, 3].map((i) => (
                 <span
                   key={i}
-                  className="absolute inset-0 animate-ring rounded-full border border-[#3fd1a6]/50"
+                  className="absolute inset-0 animate-ring rounded-full border border-[#c8102e]/50"
                   style={{ animationDelay: `${i * 0.8}s` }}
                 />
               ))}
-              <span className="absolute inset-[38%] rounded-full bg-emerald-deep ring-1 ring-[#3fd1a6]/40" />
-              <span className="hud absolute inset-0 flex items-center justify-center text-[10px] text-[#7fe0c2]">Damped</span>
+              <span className="absolute inset-[38%] rounded-full bg-crimson-soft ring-1 ring-[#c8102e]/40" />
+              <span className="hud absolute inset-0 flex items-center justify-center text-[10px] text-[#a50d26]">Damped</span>
             </div>
             <div className="glass w-56 rounded-2xl p-4">
               <p className="hud text-[10px] text-muted">Door resonance · illustrative</p>
@@ -204,7 +204,7 @@ export function BuildStorySection({ finish }: { finish: FinishId }) {
               </div>
               <div className="mt-2 flex justify-between">
                 <span className="hud text-[9.5px] text-muted">Bare skin</span>
-                <span className="hud text-[9.5px] text-[#7fe0c2]">Layered</span>
+                <span className="hud text-[9.5px] text-[#a50d26]">Layered</span>
               </div>
             </div>
           </motion.div>
@@ -219,7 +219,7 @@ function ChapterHead({ i }: { i: number }) {
   return (
     <>
       <div className="flex items-center gap-3">
-        <span className="hud text-copper">Chapter {c.n}</span>
+        <span className="hud text-copper-ink">Chapter {c.n}</span>
         <span className="h-px w-8 bg-copper/50" />
         <span className="hud text-[10px] text-muted">{c.kicker}</span>
       </div>
@@ -232,7 +232,7 @@ function Spec({ items }: { items: string[] }) {
   return (
     <ul className="mt-5 flex flex-wrap gap-2">
       {items.map((b) => (
-        <li key={b} className="hud rounded-full border border-copper/30 px-3 py-1.5 text-[10px] text-copper-light">
+        <li key={b} className="hud rounded-full border border-copper/30 px-3 py-1.5 text-[10px] text-copper-ink">
           {b}
         </li>
       ))}
@@ -245,7 +245,7 @@ function StitchBadge({ p, start, t, l, k, v }: { p: MotionValue<number>; start: 
   const x = useTransform(opacity, [0, 1], [12, 0])
   return (
     <motion.div style={{ opacity, x, top: t, left: l }} className="glass absolute whitespace-nowrap rounded-xl px-3 py-2">
-      <p className="hud text-[9.5px] text-copper">{k}</p>
+      <p className="hud text-[9.5px] text-copper-ink">{k}</p>
       <p className="text-[13px] font-semibold text-ink">{v}</p>
     </motion.div>
   )
@@ -254,8 +254,8 @@ function StitchBadge({ p, start, t, l, k, v }: { p: MotionValue<number>; start: 
 function LayerRow({ mv, tag, name }: { mv: MotionValue<number>; tag: string; name: string }) {
   const x = useTransform(mv, [0, 1], [-16, 0])
   return (
-    <motion.div style={{ opacity: mv, x }} className="flex items-center gap-3 border-b border-white/[0.07] py-2">
-      <span className="hud rounded-sm bg-emerald-deep px-1.5 py-0.5 text-[10px] text-[#7fe0c2]">{tag}</span>
+    <motion.div style={{ opacity: mv, x }} className="flex items-center gap-3 border-b border-ink/[0.07] py-2">
+      <span className="hud rounded-sm bg-crimson-soft px-1.5 py-0.5 text-[10px] text-[#a50d26]">{tag}</span>
       <span className="text-[14px] font-medium text-ink">{name}</span>
     </motion.div>
   )
@@ -264,6 +264,6 @@ function LayerRow({ mv, tag, name }: { mv: MotionValue<number>; tag: string; nam
 function MeterBar({ i, meter }: { i: number; meter: MotionValue<number> }) {
   const base = 0.35 + 0.65 * Math.abs(Math.sin(i * 1.7 + 0.6))
   const h = useTransform(meter, (m) => `${Math.max(8, base * m * 100)}%`)
-  const bg = useTransform(meter, [1, 0.38], ['#B87948', '#1F6E5A'])
+  const bg = useTransform(meter, [1, 0.38], ['#C8102E', '#B87948'])
   return <motion.span style={{ height: h, background: bg }} className="flex-1 rounded-sm" />
 }

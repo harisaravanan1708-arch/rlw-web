@@ -20,10 +20,10 @@ import {
 import { fadeUp, inViewOnce, stagger } from '../lib/motion'
 
 const FINISH_SWATCH: Record<string, string> = {
-  'Tan Copper': 'radial-gradient(circle at 35% 30%, #e7a06a, #8a4f2c 60%, #2a160b)',
-  'Obsidian Carbon': 'radial-gradient(circle at 35% 30%, #52525b, #18181b 60%, #000)',
-  'Forest Emerald': 'radial-gradient(circle at 35% 30%, #5fc4a4, #1f6e5a 55%, #0a241d)',
-  'Dual-Tone': 'conic-gradient(from 210deg, #b87948 0 50%, #18181b 50% 100%)',
+  'Cognac Tan Leather': 'radial-gradient(circle at 35% 30%, #e0a77a, #8a4f2a 60%, #3a1f0e)',
+  'Obsidian Alcantara': 'radial-gradient(circle at 35% 30%, #6b6f79, #2b2d33 60%, #111)',
+  'Crimson Stitch Black': 'radial-gradient(circle at 35% 30%, #3a3c44, #111215 60%, #000)',
+  'Dual-Tone': 'conic-gradient(from 210deg, #a8683d 0 50%, #15161a 50% 100%)',
 }
 
 function WhatsAppGlyph({ className = 'h-5 w-5' }: { className?: string }) {
@@ -52,7 +52,7 @@ function OptionGroup<T extends string>({
   return (
     <motion.fieldset variants={fadeUp}>
       <legend className="flex items-center gap-3">
-        <span className="hud flex h-7 w-7 items-center justify-center rounded-lg bg-copper/10 text-[10px] text-copper ring-1 ring-copper/25">
+        <span className="hud flex h-7 w-7 items-center justify-center rounded-lg bg-copper/10 text-[10px] text-copper-ink ring-1 ring-copper/25">
           {step}
         </span>
         <span className="hud text-ink">{label}</span>
@@ -64,7 +64,7 @@ function OptionGroup<T extends string>({
             <label
               key={o}
               className={`relative flex cursor-pointer items-center gap-2.5 rounded-2xl border px-3.5 py-3.5 text-[13.5px] font-medium transition-colors ${
-                on ? 'border-copper/70 text-ink' : 'border-white/[0.07] text-muted hover:border-white/20 hover:text-ink'
+                on ? 'border-copper/70 text-ink' : 'border-ink/[0.07] text-muted hover:border-ink/20 hover:text-ink'
               }`}
             >
               <input type="radio" name={label} value={o} checked={on} onChange={() => onChange(o)} className="sr-only" />
@@ -76,7 +76,7 @@ function OptionGroup<T extends string>({
                 />
               )}
               {swatches?.[o] && (
-                <span className="relative h-4 w-4 shrink-0 rounded-full ring-1 ring-white/20" style={{ background: swatches[o] }} />
+                <span className="relative h-4 w-4 shrink-0 rounded-full ring-1 ring-ink/20" style={{ background: swatches[o] }} />
               )}
               <span className="relative leading-tight">{o}</span>
             </label>
@@ -95,7 +95,7 @@ function PackagePicker({ value, onChange }: { value: PackageId | null; onChange:
   return (
     <motion.fieldset variants={fadeUp}>
       <legend className="flex items-center gap-3">
-        <span className="hud flex h-7 w-7 items-center justify-center rounded-lg bg-copper/10 text-[10px] text-copper ring-1 ring-copper/25">
+        <span className="hud flex h-7 w-7 items-center justify-center rounded-lg bg-copper/10 text-[10px] text-copper-ink ring-1 ring-copper/25">
           01
         </span>
         <span className="hud text-ink">Studio Package</span>
@@ -107,7 +107,7 @@ function PackagePicker({ value, onChange }: { value: PackageId | null; onChange:
             <label
               key={o.id ?? 'none'}
               className={`relative flex cursor-pointer flex-col gap-1 rounded-xl border px-3.5 py-3 transition-colors ${
-                on ? 'border-copper/70 text-ink' : 'border-white/[0.07] text-muted hover:border-white/20 hover:text-ink'
+                on ? 'border-copper/70 text-ink' : 'border-ink/[0.07] text-muted hover:border-ink/20 hover:text-ink'
               }`}
             >
               <input type="radio" name="package" checked={on} onChange={() => onChange(o.id)} className="sr-only" />
@@ -119,7 +119,7 @@ function PackagePicker({ value, onChange }: { value: PackageId | null; onChange:
                 />
               )}
               <span className="relative text-[13.5px] font-medium leading-tight">{o.label}</span>
-              <span className={`relative font-display text-[15px] font-semibold tracking-[-0.02em] ${on ? 'text-copper-light' : 'text-ink/70'}`}>
+              <span className={`relative font-display text-[15px] font-semibold tracking-[-0.02em] ${on ? 'text-copper-ink' : 'text-ink/70'}`}>
                 {o.price ? formatINR(o.price) : 'Advise me'}
               </span>
             </label>
@@ -172,11 +172,11 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
     <section id="quote" className="relative bg-obsidian py-24 md:py-36">
       <div className="relative mx-auto max-w-7xl px-5 md:px-8">
         <motion.div variants={stagger(0.08)} initial="hidden" whileInView="show" viewport={inViewOnce}>
-          <motion.p variants={fadeUp} className="hud text-copper">
+          <motion.p variants={fadeUp} className="hud text-copper-ink">
             05 — Instant Quote & Booking
           </motion.p>
           <motion.h2 variants={fadeUp} className="display mt-5 max-w-3xl text-[clamp(2.2rem,5vw,4.2rem)] text-ink">
-            Book your kit in <span className="text-copper">three taps</span>.
+            Book your kit in <span className="text-copper-ink">three taps</span>.
           </motion.h2>
         </motion.div>
 
@@ -219,7 +219,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                     aria-invalid={f.id === 'q-phone' && !!phoneMsg}
                     aria-describedby={f.id === 'q-phone' && phoneMsg ? 'q-phone-error' : undefined}
                     className={`mt-2 w-full rounded-xl border bg-studio px-4 py-3 text-[14px] text-ink placeholder:text-zinc-600 focus:border-copper/70 focus:outline-none ${
-                      f.id === 'q-phone' && phoneMsg ? 'border-red-400/70' : 'border-white/[0.08]'
+                      f.id === 'q-phone' && phoneMsg ? 'border-red-400/70' : 'border-ink/[0.08]'
                     }`}
                   />
                 </label>
@@ -238,7 +238,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
             <div className="glass relative overflow-hidden rounded-[6px] p-6 md:p-7">
               <div className="relative flex items-center justify-between">
                 <p className="hud text-muted">Live Specification</p>
-                <motion.p key={specCode(quote)} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="hud text-copper">
+                <motion.p key={specCode(quote)} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="hud text-copper-ink">
                   {specCode(quote)}
                 </motion.p>
               </div>
@@ -253,15 +253,15 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                   >
                     <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-copper/40 bg-copper/10 px-4 py-3">
                       <div>
-                        <p className="hud text-[9.5px] text-copper">Package · {pkg.index} · {pkg.items} Items</p>
+                        <p className="hud text-[9.5px] text-copper-ink">Package · {pkg.index} · {pkg.items} Items</p>
                         <p className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">{pkg.name}</p>
-                        <p className="mt-1 font-display text-[22px] font-bold tracking-[-0.03em] text-copper-light">
+                        <p className="mt-1 font-display text-[22px] font-bold tracking-[-0.03em] text-copper-ink">
                           {formatINR(pkg.price)}
                         </p>
                       </div>
                       <button
                         onClick={() => set({ packageId: null })}
-                        className="rounded-full p-1.5 text-muted hover:bg-white/10 hover:text-ink"
+                        className="rounded-full p-1.5 text-muted hover:bg-ink/10 hover:text-ink"
                         aria-label="Remove package"
                       >
                         <X className="h-4 w-4" />
@@ -271,7 +271,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                 )}
               </AnimatePresence>
 
-              <dl className="relative mt-5 divide-y divide-white/[0.06]">
+              <dl className="relative mt-5 divide-y divide-ink/[0.06]">
                 {[
                   ['Package', pkg ? pkg.short : 'Not decided'],
                   ['Car segment', quote.segment],
@@ -315,7 +315,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
                         role="status"
-                        className="flex items-center gap-3 rounded-2xl border border-emerald-glow/60 bg-emerald-deep/50 px-5 py-3.5"
+                        className="flex items-center gap-3 rounded-2xl border border-crimson/60 bg-crimson-soft/50 px-5 py-3.5"
                       >
                         <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden>
                           <motion.circle
@@ -323,7 +323,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                             cy="16"
                             r="14"
                             fill="none"
-                            stroke="#3fd1a6"
+                            stroke="#c8102e"
                             strokeWidth="2"
                             initial={{ pathLength: 0 }}
                             animate={{ pathLength: 1 }}
@@ -332,7 +332,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                           <motion.path
                             d="M10 16.5l4 4 8-9"
                             fill="none"
-                            stroke="#3fd1a6"
+                            stroke="#c8102e"
                             strokeWidth="2.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -354,12 +354,12 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-[15px] font-semibold text-ink transition-colors hover:border-copper/60 disabled:opacity-60"
+                        className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-ink/10 bg-ink/[0.04] px-5 py-4 text-[15px] font-semibold text-ink transition-colors hover:border-copper/60 disabled:opacity-60"
                       >
                         {status === 'sending' ? (
                           <span className="h-4 w-4 animate-spin rounded-full border-2 border-copper border-t-transparent" />
                         ) : (
-                          <Phone className="h-4 w-4 text-copper" />
+                          <Phone className="h-4 w-4 text-copper-ink" />
                         )}
                         {status === 'sending' ? 'Requesting…' : 'Request Callback'}
                       </motion.button>
@@ -378,7 +378,7 @@ export function QuoteSection({ quote, onChange }: { quote: QuoteState; onChange:
                 </form>
               </div>
               <p className="relative mt-5 flex items-center gap-2 text-[12px] text-muted">
-                <Car className="h-3.5 w-3.5 text-copper" /> {PRICE_FOOTNOTE}
+                <Car className="h-3.5 w-3.5 text-copper-ink" /> {PRICE_FOOTNOTE}
               </p>
             </div>
           </motion.aside>

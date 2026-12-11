@@ -24,7 +24,7 @@ export const STUDIO = {
 /* Leather finishes (hero configurator + 3D materials)                 */
 /* ------------------------------------------------------------------ */
 
-export type FinishId = 'tan' | 'obsidian' | 'emerald'
+export type FinishId = 'cognac' | 'alcantara' | 'crimson'
 
 export interface Finish {
   id: FinishId
@@ -35,42 +35,47 @@ export interface Finish {
   sheen: string
   stitch: string
   roughness: number
+  /** Thread name shown in the hero configurator. */
+  thread: string
 }
 
 export const FINISHES: Record<FinishId, Finish> = {
-  tan: {
-    id: 'tan',
-    label: 'Nappa Tan Copper',
+  cognac: {
+    id: 'cognac',
+    label: 'Cognac Tan Leather',
     swatch: '#a8683d',
-    leather: '#7a4527',
-    insert: '#9a5a33',
-    sheen: '#f0b48a',
-    stitch: '#e7a06a',
-    roughness: 0.52,
+    leather: '#8a4f2a',
+    insert: '#a8673b',
+    sheen: '#f3c49c',
+    stitch: '#f1e3cf',
+    roughness: 0.5,
+    thread: 'Ivory',
   },
-  obsidian: {
-    id: 'obsidian',
-    label: 'Obsidian Carbon',
-    swatch: '#18181b',
-    leather: '#121215',
-    insert: '#1c1c21',
-    sheen: '#6b6b78',
+  alcantara: {
+    id: 'alcantara',
+    label: 'Obsidian Alcantara',
+    swatch: '#2b2d33',
+    leather: '#24262b',
+    insert: '#34373e',
+    sheen: '#7d818c',
     stitch: '#b87948',
-    roughness: 0.4,
+    roughness: 0.92,
+    thread: 'Saddle',
   },
-  emerald: {
-    id: 'emerald',
-    label: 'Forest Emerald',
-    swatch: '#1f6e5a',
-    leather: '#0e3229',
-    insert: '#154a3c',
-    sheen: '#5fc4a4',
-    stitch: '#d9b48a',
-    roughness: 0.48,
+  crimson: {
+    id: 'crimson',
+    label: 'Crimson Stitch Black',
+    swatch: '#15161a',
+    leather: '#111215',
+    insert: '#1b1c21',
+    sheen: '#5c5f69',
+    stitch: '#c8102e',
+    roughness: 0.38,
+    thread: 'Crimson',
   },
 }
 
-export const FINISH_ORDER: FinishId[] = ['tan', 'obsidian', 'emerald']
+export const FINISH_ORDER: FinishId[] = ['cognac', 'alcantara', 'crimson']
 
 /* ------------------------------------------------------------------ */
 /* Studio packages — real RLW kit prices                               */
@@ -214,7 +219,7 @@ export const packageLabel = (p: StudioPackage) => `${p.name} (${formatINR(p.pric
 /* ------------------------------------------------------------------ */
 
 export const SEGMENTS = ['Hatchback', 'Sedan', 'Compact SUV', 'Full-Size SUV / MPV'] as const
-export const QUOTE_FINISHES = ['Tan Copper', 'Obsidian Carbon', 'Forest Emerald', 'Dual-Tone'] as const
+export const QUOTE_FINISHES = ['Cognac Tan Leather', 'Obsidian Alcantara', 'Crimson Stitch Black', 'Dual-Tone'] as const
 
 export type Segment = (typeof SEGMENTS)[number]
 export type QuoteFinish = (typeof QUOTE_FINISHES)[number]
@@ -234,9 +239,9 @@ export const NAV_LINKS = [
 ] as const
 
 export const FINISH_TO_QUOTE: Record<FinishId, QuoteFinish> = {
-  tan: 'Tan Copper',
-  obsidian: 'Obsidian Carbon',
-  emerald: 'Forest Emerald',
+  cognac: 'Cognac Tan Leather',
+  alcantara: 'Obsidian Alcantara',
+  crimson: 'Crimson Stitch Black',
 }
 
 const ZONE_CODE: Record<ZoneId, string> = {

@@ -72,7 +72,7 @@ export function Cursor() {
               animate={{ opacity: 1, scale: down ? 0.92 : 1 }}
               exit={{ opacity: 0, scale: 0.6 }}
               transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-              className="hud -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-copper/70 bg-obsidian/80 px-3.5 py-2 text-[10px] text-copper-light backdrop-blur-md"
+              className="hud -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-copper/70 bg-obsidian/80 px-3.5 py-2 text-[10px] text-copper-ink backdrop-blur-md"
             >
               <span className="mr-2 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-copper align-middle" />
               {label}

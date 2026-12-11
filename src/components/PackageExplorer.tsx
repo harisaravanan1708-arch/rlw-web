@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import { PACKAGES, PRICE_FOOTNOTE, formatINR, getPackage, type PackageId } from '../lib/brand'
 import { EASE_OUT, fadeUp, inViewOnce, stagger } from '../lib/motion'
 import { SceneStage } from './canvas/SceneStage'
-import { SeatIllustration } from './StudioIllustrations'
+import { CarBlueprint } from './CarBlueprint'
 import { useDragYaw } from './useDragYaw'
 import type { FinishId } from '../lib/brand'
 
@@ -32,10 +32,10 @@ export function PackageExplorer({
           initial="hidden"
           whileInView="show"
           viewport={inViewOnce}
-          className="grid gap-6 border-b border-[rgba(244,244,245,0.08)] pb-10 lg:grid-cols-12"
+          className="grid gap-6 border-b border-[rgba(15,23,42,0.08)] pb-10 lg:grid-cols-12"
         >
           <div className="lg:col-span-7">
-            <motion.p variants={fadeUp} className="hud text-copper">
+            <motion.p variants={fadeUp} className="hud text-copper-ink">
               04 — Studio Package Explorer
             </motion.p>
             <motion.h2 variants={fadeUp} className="display mt-5 text-[clamp(2.2rem,5vw,4.4rem)] text-ink">
@@ -57,7 +57,7 @@ export function PackageExplorer({
               ref={stageRef}
               data-cursor="DRAG 3D"
               {...drag.handlers}
-              className="relative h-[44svh] overflow-hidden rounded-[4px] border border-[rgba(244,244,245,0.1)] bg-obsidian lg:h-[calc(100svh-8rem)]"
+              className="relative h-[44svh] overflow-hidden rounded-[4px] border border-[rgba(15,23,42,0.1)] bg-obsidian lg:h-[calc(100svh-8rem)]"
             >
               <SceneStage
                 mode="explorer"
@@ -69,7 +69,7 @@ export function PackageExplorer({
                 reducedMotion={reduced}
                 fallback={
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <SeatIllustration className="h-[70%] w-auto opacity-80" />
+                    <CarBlueprint finish={finish} className="h-auto w-[96%]" />
                   </div>
                 }
               />
@@ -80,17 +80,19 @@ export function PackageExplorer({
               ))}
 
               {/* live spec overlay */}
-              <AnimatePresence mode="wait" initial={false}>
+              {/* Cross-fade (not "wait"): the new price must show at once, even on a busy main thread. */}
+              <AnimatePresence initial={false}>
                 <motion.div
                   key={active.id}
+                  data-pkg={active.name}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: reduced ? 0 : 0.45, ease: EASE_OUT }}
+                  exit={{ opacity: 0, y: -6, transition: { duration: reduced ? 0 : 0.2 } }}
+                  transition={{ duration: reduced ? 0 : 0.4, ease: EASE_OUT }}
                   className="pointer-events-none absolute inset-0"
                 >
                   <div className="absolute left-5 top-5 flex items-center gap-2">
-                    <span className="hud rounded-full bg-copper px-2.5 py-1 text-[10px] font-semibold text-obsidian">
+                    <span className="hud rounded-full bg-crimson px-2.5 py-1 text-[10px] font-semibold text-white">
                       Zone {active.index}
                     </span>
                     <span className="hud hidden text-[10px] text-ink sm:inline">{active.zoneLabel}</span>
@@ -103,7 +105,7 @@ export function PackageExplorer({
                   </div>
                   <div className="absolute bottom-5 left-5 right-5 hidden items-end justify-between gap-4 sm:flex">
                     <ul className="glass max-w-[340px] rounded-xl px-4 py-3">
-                      <li className="hud mb-1.5 text-[9.5px] text-copper">{active.items} Items in kit</li>
+                      <li className="hud mb-1.5 text-[9.5px] text-copper-ink">{active.items} Items in kit</li>
                       {active.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2 py-0.5 text-[12.5px] leading-snug text-ink/90">
                           <span className="mt-[7px] h-px w-3 shrink-0 bg-copper" />
@@ -113,7 +115,7 @@ export function PackageExplorer({
                     </ul>
                     <span className="hud shrink-0 text-[9.5px] text-muted">Drag to inspect</span>
                   </div>
-                  <span className="hud absolute bottom-4 left-5 rounded-full bg-obsidian/80 px-2.5 py-1 text-[10px] text-copper-light ring-1 ring-copper/40 sm:hidden">
+                  <span className="hud absolute bottom-4 left-5 rounded-full bg-obsidian/80 px-2.5 py-1 text-[10px] text-copper-ink ring-1 ring-copper/40 sm:hidden">
                     {active.items} Items
                   </span>
                 </motion.div>
@@ -124,7 +126,7 @@ export function PackageExplorer({
           {/* ------- package list ------- */}
           <div className="lg:col-span-5">
             <LayoutGroup>
-              <ol className="border-t border-[rgba(244,244,245,0.1)]" aria-label="Studio packages">
+              <ol className="border-t border-[rgba(15,23,42,0.1)]" aria-label="Studio packages">
                 {PACKAGES.map((pkg) => {
                   const on = pkg.id === activeId
                   const booked = pkg.id === selected
@@ -133,7 +135,7 @@ export function PackageExplorer({
                       key={pkg.id}
                       data-cursor="INSPECT KIT"
                       onPointerEnter={(e) => e.pointerType === 'mouse' && setActiveId(pkg.id)}
-                      className="relative border-b border-[rgba(244,244,245,0.1)]"
+                      className="relative border-b border-[rgba(15,23,42,0.1)]"
                     >
                       {on && (
                         <motion.span
@@ -148,7 +150,7 @@ export function PackageExplorer({
                         aria-expanded={on}
                         className="grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-3 py-5 pl-5 pr-1 text-left"
                       >
-                        <span className={`hud text-[11px] ${on ? 'text-copper' : 'text-muted'}`}>{pkg.index}</span>
+                        <span className={`hud text-[11px] ${on ? 'text-copper-ink' : 'text-muted'}`}>{pkg.index}</span>
                         <span>
                           <span
                             className={`block font-display font-semibold leading-tight tracking-[-0.02em] transition-colors ${
@@ -160,13 +162,13 @@ export function PackageExplorer({
                           <span className="hud mt-1.5 flex flex-wrap gap-x-3 text-[9.5px] text-muted">
                             <span>{pkg.zoneLabel}</span>
                             <span>{pkg.items} Items</span>
-                            {pkg.flagship && <span className="text-copper">Flagship</span>}
-                            {booked && <span className="text-[#7fe0c2]">In your quote</span>}
+                            {pkg.flagship && <span className="text-copper-ink">Flagship</span>}
+                            {booked && <span className="text-[#a50d26]">In your quote</span>}
                           </span>
                         </span>
                         <span
                           className={`font-display text-[18px] font-semibold tracking-[-0.02em] tabular-nums ${
-                            on ? 'text-copper-light' : 'text-ink/80'
+                            on ? 'text-copper-ink' : 'text-ink/80'
                           }`}
                         >
                           {formatINR(pkg.price)}
@@ -192,7 +194,7 @@ export function PackageExplorer({
                               </ul>
                               <button
                                 onClick={() => onBook(pkg.id)}
-                                className="group mt-5 inline-flex items-center gap-3 rounded-full bg-copper px-5 py-3 text-[13.5px] font-semibold text-obsidian transition-colors hover:bg-copper-light"
+                                className="group mt-5 inline-flex items-center gap-3 rounded-full bg-crimson px-5 py-3 text-[13.5px] font-semibold text-white transition-colors hover:bg-crimson-deep"
                               >
                                 Book This Package · {formatINR(pkg.price)}
                                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -42,11 +42,16 @@ src/
     QuoteSection.tsx            kit/segment/finish builder, WhatsApp + callback
     Footer.tsx
     SmartImage.tsx              <img> with vector fallback layer
-    StudioIllustrations.tsx     SVG fallbacks (seat, interiors, stitch macro)
+    CarBlueprint.tsx            no-WebGL fallback: red sedan side elevation with the cabin through the glass
+    StudioIllustrations.tsx     SVG fallbacks (before/after interiors, stitch macro)
     canvas/
-      SceneStage.tsx            WebGL check + ErrorBoundary + context-loss fallback, lazy-loads the scene
+      SceneStage.tsx            WebGL check + ErrorBoundary + context-loss recovery, lazy-loads the scene
       CarInteriorScene.tsx      Canvas, lighting, procedural environment, camera rig
       CabinModel.tsx            procedural multi-zone cabin (roof, pillars, seats, floor, doors, cockpit)
+      CarBody.tsx               red sports-sedan shell (extruded profile, glass, wheels); fades to a cut-away
+      carProfile.ts             shared side profile used by the 3D shell and the SVG fallback
 ```
 
 The 3D scene uses no external models or HDRs: all geometry is procedural, and the environment map is built from `Lightformer`s.
+
+Theme: white showroom. Colour tokens live in `src/index.css` (`@theme`); the token named `obsidian` is the page canvas (#F7F8FA), `ink` is text, `crimson` is the accent, `copper-ink` is the AA-contrast tan for text on white. The car is a generic sports-sedan design with no manufacturer badge or name; keep it that way unless you hold rights to a brand's marks.

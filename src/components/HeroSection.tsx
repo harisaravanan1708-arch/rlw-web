@@ -3,7 +3,7 @@ import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, us
 import { FINISHES, FINISH_ORDER, PACKAGES, formatINR, type FinishId } from '../lib/brand'
 import { EASE_OUT, SPRING_SOFT, hudPop, lineReveal, scrollToId, stagger } from '../lib/motion'
 import { SceneStage } from './canvas/SceneStage'
-import { SeatIllustration } from './StudioIllustrations'
+import { CarBlueprint } from './CarBlueprint'
 import { useDragYaw } from './useDragYaw'
 
 const LINES = [
@@ -33,8 +33,8 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
   const copyOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
 
   const fallback = (
-    <div className="absolute inset-0 flex items-end justify-center pb-[8vh] md:items-center md:justify-end md:pb-0 md:pr-[8vw]">
-      <SeatIllustration className="h-[55vh] w-auto max-w-[90vw] opacity-90 md:h-[70vh]" />
+    <div className="absolute inset-0 flex items-end justify-center pb-[24vh] md:items-center md:justify-end md:pb-0 md:pr-[3vw]">
+      <CarBlueprint finish={finish} className="h-auto w-[104vw] max-w-none md:w-[62vw]" />
     </div>
   )
 
@@ -68,8 +68,8 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
           {LINES.map(([a, b], i) => (
             <span key={i} className="block overflow-hidden pb-[0.06em]">
               <motion.span variants={lineReveal} className="block">
-                {i === 3 ? <span className="text-copper">{a}</span> : a}
-                {b && <span className="text-copper"> {b}</span>}
+                {i === 3 ? <span className="text-copper-ink">{a}</span> : a}
+                {b && <span className="text-copper-ink"> {b}</span>}
               </motion.span>
             </span>
           ))}
@@ -83,7 +83,7 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
           <p className="text-[15px] leading-relaxed text-muted">
             Roof liners, PU seat upholstery, 4-door damping, pillars and cockpit care, cut and fitted in our studio.
           </p>
-          <p className="hud mt-3 text-copper">Studio kits from {formatINR(FROM_PRICE)}</p>
+          <p className="hud mt-3 text-copper-ink">Studio kits from {formatINR(FROM_PRICE)}</p>
         </motion.div>
       </motion.div>
 
@@ -96,10 +96,10 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
         className="glass hud absolute left-5 top-[92px] z-20 flex items-center gap-2 rounded-full px-3.5 py-2 text-[10.5px] text-ink md:left-8 md:top-[104px] md:text-[11px]"
       >
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-glow opacity-70" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#3fd1a6]" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-crimson opacity-70" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#c8102e]" />
         </span>
-        Studio Grade Fitment <span className="text-copper">•</span> OEM Precision
+        Studio Grade Fitment <span className="text-copper-ink">•</span> OEM Precision
       </motion.div>
 
       {/* HUD: material configurator */}
@@ -111,7 +111,7 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
       >
         <div className="flex items-center justify-between">
           <p className="hud text-muted">Live Material Configurator</p>
-          <p className="hud hidden text-copper sm:block">PBR</p>
+          <p className="hud hidden text-copper-ink sm:block">PBR</p>
         </div>
         <div role="radiogroup" aria-label="Leather finish" className="mt-3 flex flex-wrap gap-2">
           {FINISH_ORDER.map((id) => {
@@ -130,12 +130,12 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
                 {on && (
                   <motion.span
                     layoutId="finish-pill"
-                    className="absolute inset-0 rounded-full bg-white/[0.07] ring-1 ring-copper/60"
+                    className="absolute inset-0 rounded-full bg-ink/[0.07] ring-1 ring-copper/60"
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                   />
                 )}
                 <span
-                  className="relative h-3.5 w-3.5 rounded-full ring-1 ring-white/25"
+                  className="relative h-3.5 w-3.5 rounded-full ring-1 ring-ink/25"
                   style={{ background: `radial-gradient(circle at 35% 30%, ${f.stitch}, ${f.swatch} 55%, #000)` }}
                 />
                 <span className="relative">{f.label}</span>
@@ -143,11 +143,11 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
             )
           })}
         </div>
-        <div className="mt-3 flex items-center gap-3 border-t border-white/5 pt-3">
+        <div className="mt-3 flex items-center gap-3 border-t border-ink/5 pt-3">
           <span className="hud text-[10px] text-muted">Stitch</span>
           <span className="h-px flex-1 stitch-border opacity-80" />
-          <span className="hud text-[10px]" style={{ color: FINISHES[finish].stitch }}>
-            {finish === 'obsidian' ? 'Copper' : finish === 'emerald' ? 'Sand' : 'Honey'} thread
+          <span className="hud text-[10px] text-copper-ink">
+            {FINISHES[finish].thread} thread
           </span>
         </div>
       </motion.div>
@@ -162,7 +162,7 @@ export function HeroSection({ finish, onFinish }: HeroProps) {
         aria-label="Scroll to the story"
       >
         <span className="hud text-[10px] text-muted [writing-mode:vertical-rl]">Scroll · The Build</span>
-        <span className="relative h-20 w-px overflow-hidden bg-white/10">
+        <span className="relative h-20 w-px overflow-hidden bg-ink/10">
           <span className="absolute inset-x-0 top-0 h-full animate-stitch-pulse bg-[repeating-linear-gradient(180deg,#B87948_0_5px,transparent_5px_9px)]" />
         </span>
       </motion.button>

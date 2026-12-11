@@ -16,11 +16,11 @@ import { Footer } from './components/Footer'
 
 export default function App() {
   const reduced = !!useReducedMotion()
-  const [finish, setFinish] = useState<FinishId>('tan')
+  const [finish, setFinish] = useState<FinishId>('cognac')
   const [quote, setQuote] = useState<QuoteState>({
     packageId: null,
     segment: 'Sedan',
-    finish: 'Tan Copper',
+    finish: 'Cognac Tan Leather',
   })
 
   useEffect(() => initSmoothScroll(), [])
