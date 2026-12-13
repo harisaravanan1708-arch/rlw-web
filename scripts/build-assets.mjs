@@ -1,15 +1,12 @@
 /**
- * Builds the studio artwork in public/images/rlw/ with headless Chrome's canvas (no npm dependencies).
- *   node scripts/build-assets.mjs
- * Set CHROME_PATH if Chrome is not in the default Windows location. Any output can be replaced by a real
- * photograph of the studio's own work under the same file name.
+ * Cuts the supplied car renders out onto white, using headless Chrome's canvas (no npm dependencies).
+ * Run by fetch-real-photos.mjs. Set CHROME_PATH if Chrome is not in the default Windows location.
  */
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { illustrations } from './illustrations.mjs'
 
 const OUT = fileURLToPath(new URL('../public/images/rlw/', import.meta.url))
 const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/'
@@ -22,13 +19,11 @@ const SIDES = {
   pearl: 'hf_20261205_062538_dc38f3f7-adb0-4614-844f-1db89777eb04',
 }
 const TOPS = {
-  '': 'hf_20261205_062439_5628c6a1-be6d-4042-9ca3-4f1740da7b18', // crimson: car-top-view.jpg
-  '-copper': 'hf_20261205_062540_a7c18593-44fc-4826-bdd9-86bdebb7ad04',
-  '-obsidian': 'hf_20261205_062541_875bfe39-024f-403d-82c6-c86fe4100f11',
-  '-pearl': 'hf_20261205_062543_baee512f-6629-4405-a392-60c2748f8b08',
+  crimson: 'hf_20261205_062439_5628c6a1-be6d-4042-9ca3-4f1740da7b18',
+  copper: 'hf_20261205_062540_a7c18593-44fc-4826-bdd9-86bdebb7ad04',
+  obsidian: 'hf_20261205_062541_875bfe39-024f-403d-82c6-c86fe4100f11',
+  pearl: 'hf_20261205_062543_baee512f-6629-4405-a392-60c2748f8b08',
 }
-const SEATS = 'hf_20261205_062625_5d775aee-fd95-44ed-9bb3-0bcf480e6b33'
-const SEDAN = 'hf_20261205_062627_143b26f2-346a-4e17-8b67-9cfb8f01bcd0'
 
 /* ---------------------------------------------------------------- page-side helpers (run inside Chrome) */
 
@@ -158,55 +153,6 @@ async function topView(url, copper) {
   return el.toDataURL('image/jpeg', 0.88)
 }
 
-/** A 2688×1520 cabin frame, optionally cropped and graded. `grade` is 'none', 'tan' or 'stock'. */
-async function cabin(url, crop, grade) {
-  const img = await load(url)
-  const W = 2688
-  const H = 1520
-  const [el, c] = make(W, H)
-  const k = img.naturalWidth / W
-  const [x, y, w] = crop
-  c.drawImage(img, x * k, y * k, w * k, ((w * H) / W) * k, 0, 0, W, H)
-  if (grade !== 'none') {
-    const data = c.getImageData(0, 0, W, H)
-    const px = data.data
-    let seed = 7
-    const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5)
-    for (let i = 0; i < px.length; i += 4) {
-      const l = 0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2]
-      if (grade === 'tan') {
-        // black leather → saddle tan, keeping the deepest shadows as black bolsters
-        const t = Math.min(1, Math.max(0, (l - 8) / 120))
-        const m = Math.pow(t, 0.72)
-        px[i] = 14 + m * 226
-        px[i + 1] = 10 + m * 156
-        px[i + 2] = 9 + m * 102
-      } else {
-        // flat, faded factory cloth
-        const v = 92 + l * 0.34 + noise() * 34
-        px[i] = v + 6
-        px[i + 1] = v + 2
-        px[i + 2] = v - 8
-      }
-    }
-    c.putImageData(data, 0, 0)
-    if (grade === 'stock') {
-      const [soft, s] = make(W, H)
-      s.filter = 'blur(2.5px)'
-      s.drawImage(el, 0, 0)
-      c.drawImage(soft, 0, 0)
-    }
-  }
-  return el.toDataURL('image/jpeg', 0.84)
-}
-
-async function raster(svg) {
-  const img = await load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`)
-  const [el, c] = make(2688, 1520)
-  c.drawImage(img, 0, 0, 2688, 1520)
-  return el.toDataURL('image/jpeg', 0.9)
-}
-
 /* ---------------------------------------------------------------- driver */
 
 const profile = mkdtempSync(join(tmpdir(), 'rlw-assets-'))
@@ -239,7 +185,7 @@ try {
       })
       ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }))
     })
-  await evaluate([load, make, side, topView, cabin, raster].map((f) => `globalThis.${f.name} = ${f}`).join(';') + ';true')
+  await evaluate([load, make, side, topView].map((f) => `globalThis.${f.name} = ${f}`).join(';') + ';true')
 
   mkdirSync(OUT, { recursive: true })
   const only = process.argv[2]
@@ -250,13 +196,7 @@ try {
   }
   const q = JSON.stringify
   for (const [name, file] of Object.entries(SIDES)) await save(`car-side-${name}.jpg`, `side(${q(source(file, 3840))}, ${name === 'copper'})`)
-  for (const [suffix, file] of Object.entries(TOPS)) await save(`car-top-view${suffix}.jpg`, `topView(${q(source(file, 2688))}, ${suffix === '-copper'})`)
-  const seats = q(source(SEATS, 2688))
-  await save('pkg-01-seats-floor.jpg', `cabin(${seats}, [0, 0, 2688], 'none')`)
-  await save('pkg-04-sedan-makeover.jpg', `cabin(${q(source(SEDAN, 2688))}, [0, 0, 2688], 'none')`)
-  await save('before-stock.jpg', `cabin(${seats}, [0, 190, 1600], 'stock')`)
-  await save('after-rlw.jpg', `cabin(${seats}, [0, 190, 1600], 'tan')`)
-  for (const [name, svg] of Object.entries(illustrations)) await save(`${name}.jpg`, `raster(${q(svg)})`)
+  for (const [name, file] of Object.entries(TOPS)) await save(`car-top-${name}.jpg`, `topView(${q(source(file, 2688))}, ${name === 'copper'})`)
   ws.close()
 } finally {
   chrome.kill()

@@ -1,5 +1,6 @@
 import { memo, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { PACKAGES, PAINTS, type Selection } from '../lib/brand'
+import { Credit } from './Credit'
 import { StudioImage } from './StudioImage'
 import { Swatch } from './Swatch'
 import type { Step } from './stage'
@@ -27,12 +28,8 @@ const Art = memo(function Art() {
       <div id="cabins">
         <div id="frame">
           {PACKAGES.map((pack) => (
-            <div
-              key={pack.code}
-              className={`cabin${pack.illustration ? ' is-drawing' : ''}`}
-              style={{ '--zoom': pack.zoom, '--focus': pack.focus } as CSSProperties}
-            >
-              <StudioImage src={pack.image} alt={`${pack.illustration ? 'Illustration' : 'Cabin detail'}: ${pack.name}`} />
+            <div key={pack.code} className="cabin" style={{ '--zoom': pack.zoom, '--focus': pack.focus } as CSSProperties}>
+              <StudioImage src={pack.image} alt={`Interior photograph: ${pack.name}`} />
             </div>
           ))}
         </div>
@@ -92,7 +89,7 @@ export function Scene({ step, choice, picked, onPick, onCycle }: Props) {
 
       {step === 1 && (
         <div key={`${choice.pack}-${picked}`} className="callouts">
-          {pack.illustration && <span className="tag glass">Illustration</span>}
+          <Credit photo={pack.photo} />
           {pack.pins.map((pin, i) => (
             <span key={pin} className={`pin glass pin-${i + 1}`}>
               <i />

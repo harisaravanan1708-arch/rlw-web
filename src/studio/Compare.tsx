@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { art, HOTSPOTS } from '../lib/brand'
+import { Credit } from './Credit'
 import { StudioImage } from './StudioImage'
 
 /** Draggable before / after split. A native range input provides mouse, touch and keyboard control. */
@@ -9,10 +10,10 @@ export function Compare({ active, value, onChange }: { active: boolean; value: n
   return (
     <section id="compare" inert={!active} aria-label="Before and after craft comparison">
       <div className="compare">
-        <StudioImage src={art('before-stock')} alt="Simulated stock cloth seat" />
-        <StudioImage src={art('after-rlw')} alt="Simulated tan leather re-trim" style={{ clipPath: `inset(0 0 0 ${value}%)` }} />
-        <span className="side-label glass left">Stock</span>
-        <span className="side-label glass right">RLW restored</span>
+        <StudioImage src={art('before-stock')} alt="Worn original front seats" />
+        <StudioImage src={art('after-rlw')} alt="Diamond-quilted leather seats" style={{ clipPath: `inset(0 0 0 ${value}%)` }} />
+        <span className="side-label glass left">Worn original</span>
+        <span className="side-label glass right">Quilted upgrade</span>
         <i className="divider" style={{ left: `${value}%` }} />
         <input type="range" min={0} max={100} value={value} aria-label="Drag to compare before and after" onChange={(e) => onChange(Number(e.target.value))} />
         {HOTSPOTS.map((spot, i) => (
@@ -29,7 +30,10 @@ export function Compare({ active, value, onChange }: { active: boolean; value: n
           </div>
         ))}
       </div>
-      <p className="disclaimer glass">Simulated preview from a studio render, not a customer vehicle.</p>
+      <div className="disclaimer glass">
+        <span>Reference images of two different cars, not a customer job.</span>
+        <Credit photo="before-stock" />
+      </div>
     </section>
   )
 }

@@ -33,14 +33,11 @@ img { display: block; max-width: none; user-select: none; -webkit-user-drag: non
 }
 #cabins { position: absolute; inset: 0; z-index: 4; visibility: hidden; overflow: clip; background: #0b0b0c; }
 #frame { position: absolute; inset: 0; }
+#cabins::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(5, 8, 15, 0.55) 100%); }
 .cabin { position: absolute; inset: 0; overflow: clip; }
 .cabin img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus); transform-origin: var(--focus); }
 .cabin.is-close img { animation: drift 12s ease-out both; }
-.cabin.is-drawing { background: #f1f3f6; }
-.cabin.is-drawing img { object-fit: contain; object-position: 50% 42%; transform-origin: 50% 42%; }
-.cabin.is-drawing.is-close img { animation-name: settle; animation-duration: 1.4s; }
 @keyframes drift { from { transform: scale(var(--zoom)); } to { transform: scale(calc(var(--zoom) + 0.09)); } }
-@keyframes settle { from { transform: scale(1); } to { transform: scale(var(--zoom)); } }
 
 /* Header */
 .header { position: absolute; top: 14px; left: 16px; right: 16px; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 9px 9px 9px 14px; border-radius: 999px; }
@@ -83,11 +80,12 @@ img { display: block; max-width: none; user-select: none; -webkit-user-drag: non
 .packs small { padding: 3px 8px; border-radius: 999px; background: rgba(184, 121, 72, 0.16); color: #7d4d27; font-size: 11px; font-weight: 500; }
 .swatch { display: block; width: 100%; height: 30px; flex: none; border-radius: 9px; background: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.4px) 0 0 / 5px 5px, linear-gradient(115deg, var(--a) 0 62%, #fff 62% 63.5%, var(--b) 63.5%); }
 .callouts { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
-.pin, .tag { position: absolute; display: flex; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; animation: rise 0.6s 1.4s ease both; }
+.pin { position: absolute; display: flex; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; animation: rise 0.6s 1.4s ease both; }
 .pin i { width: 9px; height: 9px; border-radius: 50%; background: var(--crimson); animation: pulse 1.8s infinite; }
 .pin-1 { left: 5%; top: 20%; }
 .pin-2 { right: 5%; top: 56%; animation-delay: 1.6s; }
-.tag { right: 16px; top: 88px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.credit { font-size: 10px; color: rgba(15, 23, 42, 0.75); text-decoration: none; pointer-events: auto; }
+.callouts > .credit { position: absolute; right: 16px; top: 86px; max-width: min(70%, 420px); padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.55); } to { box-shadow: 0 0 0 10px rgba(200, 16, 46, 0); } }
 
@@ -95,6 +93,7 @@ img { display: block; max-width: none; user-select: none; -webkit-user-drag: non
 #compare { position: absolute; inset: 0; z-index: 8; visibility: hidden; background: #0b0b0c; }
 .compare { position: absolute; inset: 0; overflow: clip; touch-action: none; }
 .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 35% 50%; }
+.compare img:first-of-type { object-position: 62% 50%; }
 .compare input[type='range'] { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; background: transparent; -webkit-appearance: none; appearance: none; cursor: ew-resize; }
 .compare input[type='range']::-webkit-slider-runnable-track { height: 100%; }
 .compare input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 100vh; opacity: 0; }
@@ -112,7 +111,7 @@ img { display: block; max-width: none; user-select: none; -webkit-user-drag: non
 .hotspot p { position: absolute; left: 28px; top: -20px; width: 230px; padding: 12px 14px; border-radius: 14px; font-size: 12px; line-height: 1.5; }
 .hotspot p b { display: block; font-size: 13px; }
 .hotspot.flip p { left: auto; right: 28px; }
-.disclaimer { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; z-index: 3; width: max-content; max-width: calc(100% - 32px); padding: 8px 16px; border-radius: 999px; font-size: 12px; color: var(--muted); text-align: center; pointer-events: none; }
+.disclaimer { display: flex; flex-direction: column; gap: 2px; position: absolute; left: 50%; bottom: 16px; translate: -50% 0; z-index: 3; width: max-content; max-width: calc(100% - 32px); padding: 8px 16px; border-radius: 999px; font-size: 12px; color: var(--muted); text-align: center; pointer-events: none; }
 
 /* Stage 4 */
 #finish { position: absolute; inset: 0; z-index: 10; visibility: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); align-items: center; gap: 24px; padding: 92px 40px 24px; background: #f0ece9; overflow-x: clip; overflow-y: auto; }
@@ -146,7 +145,8 @@ img { display: block; max-width: none; user-select: none; -webkit-user-drag: non
   .header { flex-wrap: wrap; justify-content: space-between; row-gap: 8px; border-radius: 22px; }
   .tabs { order: 3; width: 100%; margin: 0; justify-content: safe center; }
   .headline { top: 140px; }
-  .tag, .side-label { top: 136px; }
+  .callouts > .credit { top: 134px; }
+  .side-label { top: 136px; }
   .packs { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: thin; touch-action: pan-x; }
   .packs button { flex: 0 0 200px; scroll-snap-align: start; }
   #finish { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 134px 24px 24px; }
@@ -165,9 +165,10 @@ img { display: block; max-width: none; user-select: none; -webkit-user-drag: non
   .ticker { bottom: 8vh; }
   .packs { padding: 8px 10px 12px; scroll-padding: 0 10px; }
   .packs button { flex-basis: 180px; }
+  .cabin { --zoom: 1.02 !important; }
   .pin-1 { left: 10px; top: 180px; }
   .pin-2 { right: auto; left: 10px; top: 226px; }
-  .tag { right: 10px; top: 130px; }
+  .callouts > .credit { right: 10px; top: 128px; }
   .side-label { top: 128px; }
   .hotspot p { width: 170px; }
   .disclaimer { font-size: 11px; border-radius: 14px; }
