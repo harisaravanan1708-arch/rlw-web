@@ -1,26 +1,18 @@
 export type VehicleId = 'hatchback' | 'sedan' | 'suv' | 'luxury'
 export type MaterialId = 'nappa' | 'perforated' | 'pu' | 'alcantara'
 export type PaletteId = 'obsidian' | 'tan' | 'ivory' | 'espresso'
-export type UpgradeId = 'steering' | 'mats' | 'roof' | 'door'
+export type PartId = 'seat' | 'steering' | 'mats' | 'roof' | 'door'
 
 export interface Vehicle {
   id: VehicleId
   label: string
   note: string
-  /** Proportions of the 3D seat for this body style. */
-  scale: [number, number, number]
 }
 
 export interface MaterialSpec {
   id: MaterialId
   label: string
   note: string
-  roughness: number
-  clearcoat: number
-  sheen: number
-  bump: 'quilt' | 'perf' | 'grain'
-  bumpScale: number
-  perforated: boolean
   /** CSS background for the swatch. */
   swatch: string
 }
@@ -34,24 +26,33 @@ export interface Palette {
   stitch: string
 }
 
-export interface Upgrade {
-  id: UpgradeId
+export interface Part {
+  id: PartId
+  /** Full name, used in the panel and the enquiry. */
   label: string
+  /** Short name for callouts. */
+  short: string
   note: string
+  /** Materials that make sense for this part. */
+  materials: MaterialId[]
+}
+
+export interface PartChoice {
+  on: boolean
+  material: MaterialId
+  palette: PaletteId
 }
 
 export interface Spec {
   vehicle: VehicleId
-  material: MaterialId
-  palette: PaletteId
-  upgrades: UpgradeId[]
+  parts: Record<PartId, PartChoice>
 }
 
 export const VEHICLES: Vehicle[] = [
-  { id: 'hatchback', label: 'Hatchback', note: 'Compact cabins, tight curves', scale: [0.94, 0.9, 0.94] },
-  { id: 'sedan', label: 'Sedan', note: 'Balanced, everyday comfort', scale: [1, 1, 1] },
-  { id: 'suv', label: 'SUV', note: 'Taller, wider seating', scale: [1.06, 1.12, 1.06] },
-  { id: 'luxury', label: 'Luxury', note: 'Deep, sculpted seats', scale: [1.12, 1.02, 1.1] },
+  { id: 'hatchback', label: 'Hatchback', note: 'Compact cabins, tight curves' },
+  { id: 'sedan', label: 'Sedan', note: 'Balanced, everyday comfort' },
+  { id: 'suv', label: 'SUV', note: 'Taller, wider seating' },
+  { id: 'luxury', label: 'Luxury', note: 'Deep, sculpted seats' },
 ]
 
 export const MATERIALS: MaterialSpec[] = [
@@ -59,48 +60,24 @@ export const MATERIALS: MaterialSpec[] = [
     id: 'nappa',
     label: 'Nappa Finish',
     note: 'Soft, smooth grain with a fine sheen',
-    roughness: 0.38,
-    clearcoat: 0.3,
-    sheen: 0.4,
-    bump: 'quilt',
-    bumpScale: 1.2,
-    perforated: false,
     swatch: 'linear-gradient(135deg,#2a2a2e,#0f0f11 55%,#3a3a40)',
   },
   {
     id: 'perforated',
     label: 'Perforated Sport',
     note: 'Breathable micro-perforated panels',
-    roughness: 0.5,
-    clearcoat: 0.1,
-    sheen: 0.2,
-    bump: 'perf',
-    bumpScale: 2,
-    perforated: true,
     swatch: 'radial-gradient(circle at 3px 3px,#000 1.2px,transparent 1.6px) 0 0/7px 7px, #2d2d31',
   },
   {
     id: 'pu',
     label: 'Classic PU',
     note: 'Durable, easy-clean leatherette',
-    roughness: 0.62,
-    clearcoat: 0.1,
-    sheen: 0.1,
-    bump: 'grain',
-    bumpScale: 1.4,
-    perforated: false,
     swatch: 'linear-gradient(160deg,#4a4a50,#25252a)',
   },
   {
     id: 'alcantara',
     label: 'Alcantara Suede',
     note: 'Matte, grippy, low-glare suede',
-    roughness: 0.96,
-    clearcoat: 0,
-    sheen: 1,
-    bump: 'grain',
-    bumpScale: 2.4,
-    perforated: false,
     swatch: 'linear-gradient(135deg,#3a3a3e,#1c1c1f 60%,#47474c)',
   },
 ]
@@ -112,30 +89,40 @@ export const PALETTES: Palette[] = [
   { id: 'espresso', label: 'Espresso Brown', stitchLabel: 'Gold stitch', main: '#4b3527', bolster: '#271a13', stitch: '#d1a55f' },
 ]
 
-export const UPGRADES: Upgrade[] = [
-  { id: 'steering', label: 'Steering Wrap', note: 'Hand-stitched grip' },
-  { id: 'mats', label: '7D Floor Mats', note: 'Full-coverage diamond mats' },
-  { id: 'roof', label: 'Roof Lining', note: 'Fresh headliner fabric' },
-  { id: 'door', label: 'Door Pad Detailing', note: 'Matching stitched door pads' },
+export const PARTS: Part[] = [
+  { id: 'seat', label: 'Custom Seat Covers', short: 'Seat Covers', note: 'Front and rear cabin upholstery', materials: ['nappa', 'perforated', 'pu', 'alcantara'] },
+  { id: 'steering', label: 'Steering Wheel Wrap', short: 'Steering Wrap', note: 'Hand-stitched grip', materials: ['nappa', 'perforated', 'pu', 'alcantara'] },
+  { id: 'mats', label: '7D / 3D Floor Matting', short: 'Floor Matting', note: 'Full cabin floor coverage', materials: ['pu', 'perforated'] },
+  { id: 'roof', label: 'Roof & Pillar Re-Lining', short: 'Roof & Pillars', note: 'Headliner and A, B and C pillars', materials: ['alcantara', 'pu', 'nappa'] },
+  { id: 'door', label: 'Door Pad Detailing', short: 'Door Pads', note: 'Stitched armrests and inserts', materials: ['nappa', 'perforated', 'pu', 'alcantara'] },
 ]
 
-export const STEPS = ['Vehicle', 'Material', 'Colour & Stitch', 'Upgrades'] as const
+const choice = (material: MaterialId, on = false): PartChoice => ({ on, material, palette: 'obsidian' })
 
-export const DEFAULT_SPEC: Spec = { vehicle: 'sedan', material: 'nappa', palette: 'obsidian', upgrades: [] }
+export const DEFAULT_SPEC: Spec = {
+  vehicle: 'sedan',
+  parts: {
+    seat: choice('nappa', true),
+    steering: choice('alcantara'),
+    mats: choice('pu'),
+    roof: choice('alcantara'),
+    door: choice('nappa'),
+  },
+}
 
 const find = <T extends { id: string }>(list: T[], id: string) => list.find((item) => item.id === id) ?? list[0]
+export const partOf = (id: PartId) => find(PARTS, id)
 export const vehicleOf = (spec: Spec) => find(VEHICLES, spec.vehicle)
-export const materialOf = (spec: Spec) => find(MATERIALS, spec.material)
-export const paletteOf = (spec: Spec) => find(PALETTES, spec.palette)
+export const materialById = (id: MaterialId) => find(MATERIALS, id)
+export const paletteById = (id: PaletteId) => find(PALETTES, id)
+export const selectedParts = (spec: Spec) => PARTS.filter((p) => spec.parts[p.id].on)
 
 /** One-line description used in the enquiry form and the saved lead. */
 export function describeSpec(spec: Spec): string {
-  const upgrades = UPGRADES.filter((u) => spec.upgrades.includes(u.id)).map((u) => u.label)
-  const palette = paletteOf(spec)
-  return [
-    `3D Studio spec: ${vehicleOf(spec).label}`,
-    materialOf(spec).label,
-    `${palette.label} + ${palette.stitchLabel}`,
-    upgrades.length ? `Upgrades: ${upgrades.join(', ')}` : 'No extra upgrades',
-  ].join(' · ')
+  const parts = selectedParts(spec).map((p) => {
+    const c = spec.parts[p.id]
+    const palette = paletteById(c.palette)
+    return `${p.label}: ${materialById(c.material).label}, ${palette.label} + ${palette.stitchLabel.toLowerCase()}`
+  })
+  return [`Studio spec: ${vehicleOf(spec).label}`, ...(parts.length ? parts : ['No parts selected'])].join(' | ')
 }

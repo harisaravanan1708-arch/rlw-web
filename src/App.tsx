@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BeforeAfter } from './components/BeforeAfter'
 import { BuildStory } from './components/BuildStory'
 import { EnquiryForm } from './components/EnquiryForm'
@@ -7,8 +8,10 @@ import { Navbar } from './components/Navbar'
 import { Services } from './components/Services'
 import { Studio } from './components/Studio'
 import { EnquiryProvider } from './lib/enquiry-context'
+import { startSmoothScroll } from './lib/motion'
 
 export default function App() {
+  useEffect(() => startSmoothScroll(), [])
   return (
     <EnquiryProvider>
       <div id="top" />
