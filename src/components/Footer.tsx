@@ -9,7 +9,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
-            <Logo className="h-9 w-9" />
+            <Logo className="h-6" />
             <span className="text-lg font-bold tracking-tight">{STUDIO.name}</span>
           </div>
           <p className="mt-4 max-w-sm text-sm text-chrome/70">Custom car seat covers, interior lining, steering wraps and floor matting. Based in {STUDIO.region}.</p>

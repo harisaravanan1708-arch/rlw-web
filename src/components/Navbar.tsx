@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, Phone, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NAV_LINKS, STUDIO } from '../data/content'
+import { isRevealed, whenRevealed } from '../lib/intro'
 import { scrollToId } from '../lib/scroll'
 import { Logo } from './Logo'
 
@@ -9,6 +10,11 @@ export function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
+  const [shown, setShown] = useState(isRevealed())
+  const [fast, setFast] = useState(false)
+
+  // Drops in once the opening lets go (immediately when reduced motion skips it).
+  useEffect(() => whenRevealed((skipped) => { setFast(skipped); setShown(true) }), [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -30,10 +36,15 @@ export function Navbar() {
   }
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${scrolled || open ? 'louver border-chrome/20' : 'border-transparent'}`}>
+    <motion.header
+      initial={isRevealed() ? false : { y: -14, opacity: 0 }}
+      animate={shown ? { y: 0, opacity: 1 } : { y: -14, opacity: 0 }}
+      transition={{ delay: fast ? 0.05 : 0.3, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className={`fixed inset-x-0 top-0 z-50 border-b shadow-[inset_0_-1px_0_rgba(255,255,255,0.05)] transition-colors duration-500 ${scrolled || open ? 'louver border-chrome/20' : 'border-white/10 bg-white/[0.035] backdrop-blur-md'}`}
+    >
       <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-5 sm:px-8">
         <button type="button" onClick={() => go('top')} className="flex items-center gap-3 text-left" aria-label={`${STUDIO.name} — back to top`}>
-          <Logo className="h-8 w-8" />
+          <Logo className="h-7" />
           <span className="whitespace-nowrap font-display text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white min-[420px]:text-[0.7rem] sm:text-[0.8rem] sm:tracking-[0.24em]"><span className="min-[400px]:hidden">RLW</span><span className="hidden min-[400px]:inline">{STUDIO.name}</span></span>
         </button>
 
@@ -88,6 +99,6 @@ export function Navbar() {
           </motion.nav>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   )
 }

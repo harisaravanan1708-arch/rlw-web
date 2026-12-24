@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "media": "node scripts/rlw-media-manifest.mjs",
+    "predev": "node scripts/rlw-media-manifest.mjs",
+    "prebuild": "node scripts/rlw-media-manifest.mjs",
+    "test:pose": "node scripts/test-pose-controller.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

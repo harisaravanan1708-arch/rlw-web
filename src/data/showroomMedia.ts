@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL
  *  - CUTAWAY_PARTS: optional full-frame cutaway/exploded render per part, same framing as HERO_CAR. Shown over the car when that part is focused.
  *  - HERO_VIDEO: optional MP4/WebM that scrubs with scroll in the hero (leave empty to use the still).
  */
-export const HERO_CAR = { src: `${base}showroom/hero-car.webp`, blend: false }
+export const HERO_CAR = { src: `${base}rlw-media/cars/car-pearl.webp`, blend: false }
 
 export const CUTAWAY_PARTS: Partial<Record<PartId, string>> = {
   // seat: `${base}showroom/cutaway-parts/seat.png`,

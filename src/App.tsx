@@ -5,6 +5,7 @@ import { EnquiryForm } from './components/EnquiryForm'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
+import { Preloader } from './components/Preloader'
 import { Services } from './components/Services'
 import { Studio } from './components/Studio'
 import { EnquiryProvider } from './lib/enquiry-context'
@@ -14,6 +15,7 @@ export default function App() {
   useEffect(() => startSmoothScroll(), [])
   return (
     <EnquiryProvider>
+      <Preloader />
       <div id="top" />
       <Navbar />
       <main>

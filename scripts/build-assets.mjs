@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const OUT = fileURLToPath(new URL('../public/images/rlw/', import.meta.url))
+const CARS = fileURLToPath(new URL('../public/rlw-media/cars/', import.meta.url))
 const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/'
 const source = (file, width) => `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(`${CDN}${file}.png`)}&w=${width}&q=92`
 
@@ -43,7 +44,7 @@ function make(width, height) {
 }
 
 /** Side render on black → the car on a white studio floor with a soft contact shadow. */
-async function side(url, copper) {
+async function side(url, copper, cut) {
   const img = await load(url)
   const W = 3840
   const H = 2160
@@ -113,6 +114,13 @@ async function side(url, copper) {
     }
   }
   c.putImageData(data, 0, 0)
+
+  if (cut) {
+    // Transparent cut-out for the dark showroom stage.
+    const [small, s] = make(2560, 1440)
+    s.drawImage(car, 0, 0, 2560, 1440)
+    return small.toDataURL('image/webp', 0.9)
+  }
 
   const [out, o] = make(W, H)
   o.fillStyle = '#fff'
@@ -195,8 +203,16 @@ try {
     console.log(name, `${Math.round(readFileSync(join(OUT, name)).length / 1024)} KB`)
   }
   const q = JSON.stringify
+  if (only === 'cutout') {
+    mkdirSync(CARS, { recursive: true })
+    for (const [name, file] of Object.entries(SIDES)) {
+      writeFileSync(join(CARS, `car-${name}.webp`), Buffer.from((await evaluate(`side(${q(source(file, 3840))}, ${name === 'copper'}, true)`)).split(',')[1], 'base64'))
+      console.log(`car-${name}.webp`)
+    }
+  } else {
   for (const [name, file] of Object.entries(SIDES)) await save(`car-side-${name}.jpg`, `side(${q(source(file, 3840))}, ${name === 'copper'})`)
   for (const [name, file] of Object.entries(TOPS)) await save(`car-top-${name}.jpg`, `topView(${q(source(file, 2688))}, ${name === 'copper'})`)
+  }
   ws.close()
 } finally {
   chrome.kill()
