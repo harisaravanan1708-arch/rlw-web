@@ -19,7 +19,10 @@ export interface Service {
   id: string
   title: string
   blurb: string
+  /** Photo path. Empty when the slot is still waiting for a real photo (see `slot`). */
   photo: string
+  /** A dedicated file in public/services/, used instead of `photo` once it exists. */
+  slot?: string
   /** CSS object-position, so one photograph can frame different details. */
   position: string
   specs: string[]
@@ -54,8 +57,9 @@ export const SERVICES: Service[] = [
     id: 'floor-matting',
     title: '7D / 3D Floor Matting',
     blurb: 'Full-coverage, easy-clean diamond-pattern mats.',
-    photo: PHOTOS.seats,
-    position: '70% 92%',
+    photo: '',
+    slot: 'floor-mats.jpg',
+    position: '50% 60%',
     specs: ['Moulded to your model’s floor shape', 'Raised edges that hold spills', 'Quilted diamond top layer', 'Non-slip backing'],
   },
   {

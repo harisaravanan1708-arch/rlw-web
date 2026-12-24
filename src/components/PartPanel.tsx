@@ -64,30 +64,30 @@ export function PartPanel({ spec, focus, onFocus, onVehicle, onPart, onLock }: P
   const chosen = selectedParts(spec)
 
   return (
-    <aside className="flex max-h-none flex-col rounded-[1.75rem] bg-white p-5 text-ink shadow-[0_40px_100px_-50px_rgba(0,0,0,0.9)] sm:p-6 lg:max-h-[calc(100svh-8.5rem)]" aria-label="Spec options">
+    <aside className="flex max-h-none flex-col rounded-[1.5rem] bg-white p-4 text-ink shadow-[0_40px_100px_-50px_rgba(0,0,0,0.9)] md:p-5 lg:max-h-[calc(100svh-8.5rem)]" aria-label="Spec options">
       <div className="min-h-0 flex-1 overflow-y-auto pr-1" data-lenis-prevent>
         <p className="eyebrow">Your vehicle</p>
-        <div className="mt-2.5 grid grid-cols-4 gap-1.5" role="group" aria-label="Vehicle type">
+        <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Vehicle type">
           {VEHICLES.map((v) => (
             <button
               key={v.id}
               type="button"
               onClick={() => onVehicle(v.id)}
               aria-pressed={spec.vehicle === v.id}
-              className={`h-10 rounded-lg border text-[0.78rem] font-semibold transition ${spec.vehicle === v.id ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-soft hover:border-ink/40 hover:text-ink'}`}
+              className={`whitespace-nowrap rounded-lg border px-2 py-2 text-center text-[12px] font-semibold transition ${spec.vehicle === v.id ? 'border-gold bg-gold text-on-gold' : 'border-line bg-white text-ink-soft hover:border-ink/40 hover:text-ink'}`}
             >
               {v.label}
             </button>
           ))}
         </div>
 
-        <p className="eyebrow mt-5">Parts we work on</p>
+        <p className="eyebrow mt-4">Parts we work on</p>
         <ul className="mt-2.5 grid gap-1.5">
           {PARTS.map((p, i) => {
             const c = spec.parts[p.id]
             const open = focus === p.id
             return (
-              <li key={p.id} className={`rounded-xl border transition-colors ${open ? 'border-ink' : 'border-line'}`}>
+              <li key={p.id} className={`rounded-xl border transition-colors ${open ? 'border-gold' : 'border-line'}`}>
                 <div className="flex items-center gap-2 pr-2.5">
                   <button
                     type="button"
@@ -109,9 +109,9 @@ export function PartPanel({ spec, focus, onFocus, onVehicle, onPart, onLock }: P
                     aria-label={`Include ${p.label}`}
                     data-switch={p.id}
                     onClick={() => onPart(p.id, { on: !c.on })}
-                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${c.on ? 'bg-ink' : 'bg-line'}`}
+                    className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${c.on ? 'bg-gold' : 'bg-line'}`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${c.on ? 'left-[1.375rem]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${c.on ? 'left-[1.125rem]' : 'left-0.5'}`} />
                   </button>
                 </div>
 
@@ -183,7 +183,7 @@ export function PartPanel({ spec, focus, onFocus, onVehicle, onPart, onLock }: P
           type="button"
           onClick={onLock}
           disabled={!chosen.length}
-          className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition hover:bg-graphite active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-on-gold transition hover:bg-gold-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Lock size={15} aria-hidden /> Lock This Spec &amp; Enquire
         </button>

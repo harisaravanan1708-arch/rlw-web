@@ -42,7 +42,7 @@ export function Navbar() {
       transition={{ delay: fast ? 0.05 : 0.3, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed inset-x-0 top-0 z-50 border-b shadow-[inset_0_-1px_0_rgba(255,255,255,0.05)] transition-colors duration-500 ${scrolled || open ? 'louver border-chrome/20' : 'border-white/10 bg-white/[0.035] backdrop-blur-md'}`}
     >
-      <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-14 max-w-[1500px] items-center justify-between gap-4 px-5 sm:px-8">
         <button type="button" onClick={() => go('top')} className="flex items-center gap-3 text-left" aria-label={`${STUDIO.name} — back to top`}>
           <Logo className="h-7" />
           <span className="whitespace-nowrap font-display text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white min-[420px]:text-[0.7rem] sm:text-[0.8rem] sm:tracking-[0.24em]"><span className="min-[400px]:hidden">RLW</span><span className="hidden min-[400px]:inline">{STUDIO.name}</span></span>
@@ -55,7 +55,7 @@ export function Navbar() {
               type="button"
               onClick={() => go(l.id)}
               aria-current={active === l.id ? 'true' : undefined}
-              className={`rounded-full px-3.5 py-2 font-display text-[0.7rem] font-medium uppercase tracking-[0.22em] transition-colors ${active === l.id ? 'bg-white text-ink' : 'text-chrome hover:text-white'}`}
+              className={`rounded-full px-3.5 py-2 font-display text-[0.7rem] font-medium uppercase tracking-[0.22em] transition-colors ${active === l.id ? 'bg-gold text-on-gold' : 'text-chrome hover:text-white'}`}
             >
               {l.label}
             </button>
@@ -66,14 +66,14 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => go('enquiry')}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 font-display text-[0.64rem] sm:gap-2 sm:px-4 sm:text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-ink transition hover:bg-chrome active:scale-[0.97]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 font-display text-[11px] sm:gap-2 sm:px-4 sm:py-2 sm:text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-on-gold transition hover:bg-gold-hover active:scale-[0.97]"
           >
             <Phone size={14} aria-hidden /> <span className="hidden sm:inline">Book a Callback</span>
             <span className="sm:hidden">Callback</span>
           </button>
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full border border-chrome/30 text-white lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-full border border-chrome/30 text-white lg:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="mobile-menu"

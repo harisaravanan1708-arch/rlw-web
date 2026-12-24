@@ -90,11 +90,11 @@ export function Studio() {
 
   return (
     <section ref={section} id="studio" className="on-dark relative bg-obsidian">
-      <div className="mx-auto flex min-h-[100svh] max-w-[1500px] flex-col justify-center px-5 pb-12 pt-24 sm:px-8 lg:pb-6 lg:pt-20">
+      <div className="mx-auto flex max-w-[1500px] flex-col justify-center px-5 py-10 sm:px-8 md:py-14 lg:min-h-[100svh] lg:pb-6 lg:pt-16">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4 lg:mb-4">
           <div className="max-w-2xl">
             <p className="eyebrow">The part explorer</p>
-            <h2 className="mt-2 text-[clamp(1.8rem,3.6vw,3rem)] font-bold leading-[1.02] tracking-[-0.03em]">Full car, exploded by work.</h2>
+            <h2 className="mt-2 text-[clamp(1.5rem,3vw,2.25rem)] font-bold leading-[1.02] tracking-[-0.03em]">Full car, exploded by work.</h2>
           </div>
           <p className="max-w-sm text-sm text-chrome/80">
             Hover a number to preview the work, click it to see the job up close. The full car stays on the stage while you choose the material, colour and stitch.

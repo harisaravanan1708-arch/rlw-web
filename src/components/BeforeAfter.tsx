@@ -19,11 +19,11 @@ export function BeforeAfter() {
   }, [])
 
   return (
-    <section id="transformations" className="on-dark bg-graphite py-20 sm:py-28">
+    <section id="transformations" className="on-dark bg-graphite py-10 md:py-14 lg:py-16">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">Transformations</p>
-          <h2 className="mt-3 text-[clamp(1.9rem,4vw,3.2rem)] font-bold leading-[1.02] tracking-[-0.035em]">Drag to see the difference.</h2>
+          <h2 className="mt-3 text-[clamp(1.5rem,3vw,2.25rem)] font-bold leading-[1.02] tracking-[-0.035em]">Drag to see the difference.</h2>
         </div>
 
         <div role="tablist" aria-label="Transformation category" className="mx-auto mt-8 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-chrome/25 bg-white/5 p-1 no-scrollbar">
@@ -36,7 +36,7 @@ export function BeforeAfter() {
               onClick={() => { setTab(i); setPos(50) }}
               className="relative whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold"
             >
-              {i === tab && <motion.span layoutId="ba-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+              {i === tab && <motion.span layoutId="ba-pill" className="absolute inset-0 rounded-full bg-gold" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
               <span className={`relative ${i === tab ? 'text-ink' : 'text-chrome'}`}>{x.tab}</span>
             </button>
           ))}
@@ -77,10 +77,10 @@ export function BeforeAfter() {
           </div>
 
           <span className="glass-dark pointer-events-none absolute left-3 top-3 rounded-full px-3 py-1 font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white">Stock</span>
-          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-white px-3 py-1 font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-ink">RLW</span>
+          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-gold px-3 py-1 font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-on-gold">RLW</span>
 
-          <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.15)]" style={{ left: `${pos}%` }}>
-            <span className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-lg">
+          <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-gold shadow-[0_0_0_1px_rgba(0,0,0,0.15)]" style={{ left: `${pos}%` }}>
+            <span className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold text-on-gold shadow-lg">
               <MoveHorizontal size={18} aria-hidden />
             </span>
           </div>

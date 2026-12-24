@@ -150,7 +150,7 @@ export function Preloader() {
         type="button"
         onClick={skip}
         data-testid="preloader-skip"
-        className="glass-dark pointer-events-auto absolute right-4 inline-flex items-center gap-2 rounded-full border border-chrome/30 px-4 py-2 font-display text-[0.62rem] font-medium uppercase tracking-[0.18em] text-chrome transition hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-6"
+        className="glass-dark pointer-events-auto absolute right-4 inline-flex items-center gap-2 rounded-full border border-chrome/30 px-4 py-2 font-display text-[0.62rem] font-medium uppercase tracking-[0.18em] text-chrome transition hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:right-6"
         style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))', touchAction: 'manipulation' }}
       >
         Skip <ArrowRight size={12} aria-hidden />

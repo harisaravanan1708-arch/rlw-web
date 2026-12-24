@@ -14,15 +14,15 @@ export function BuildStory() {
   return (
     <section id="process" className="bg-sculpt text-ink">
       {/* Mobile and reduced-motion: simple stacked chapters. */}
-      <div className={`mx-auto max-w-7xl px-5 py-20 sm:px-8 ${reduce ? '' : 'md:hidden'}`}>
+      <div className={`mx-auto max-w-7xl px-5 py-10 sm:px-8 ${reduce ? '' : 'md:hidden'}`}>
         <p className="eyebrow">The process</p>
-        <h2 className="mt-3 text-[clamp(1.9rem,4vw,3.2rem)] font-bold leading-[1.02] tracking-[-0.035em]">From measurement to showroom finish.</h2>
+        <h2 className="mt-3 text-[clamp(1.5rem,3vw,2.25rem)] font-bold leading-[1.02] tracking-[-0.035em]">From measurement to showroom finish.</h2>
         <div className="mt-10 grid gap-10 md:grid-cols-3">
           {CHAPTERS.map((c) => (
             <article key={c.n}>
               <img src={c.photo} alt="" loading="lazy" decoding="async" width={2400} height={1357} className="aspect-[4/3] w-full rounded-2xl object-cover" style={{ objectPosition: c.position }} />
               <p className="mt-5 text-sm font-bold text-ink tabular-nums">{c.n}</p>
-              <h3 className="mt-1 text-2xl font-bold tracking-tight">{c.title}</h3>
+              <h3 className="mt-1 text-xl font-bold tracking-tight">{c.title}</h3>
               <p className="mt-2 text-ink-soft">{c.body}</p>
               <ul className="mt-4 grid gap-2 text-sm">
                 {c.points.map((p) => (
@@ -41,7 +41,7 @@ export function BuildStory() {
             <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-8 lg:grid-cols-2">
               <div>
                 <p className="eyebrow">The process</p>
-                <h2 className="mt-3 text-[clamp(1.9rem,3.6vw,3.2rem)] font-bold leading-[1.02] tracking-[-0.035em]">From measurement to showroom finish.</h2>
+                <h2 className="mt-3 text-[clamp(1.5rem,3vw,2.25rem)] font-bold leading-[1.02] tracking-[-0.035em]">From measurement to showroom finish.</h2>
                 <div className="relative mt-10 min-h-[17rem]">
                   {CHAPTERS.map((c, i) => (
                     <motion.article
@@ -53,7 +53,7 @@ export function BuildStory() {
                       className={`absolute inset-0 ${i === active ? '' : 'pointer-events-none'}`}
                     >
                       <p className="text-sm font-bold text-ink tabular-nums">{c.n}</p>
-                      <h3 className="mt-1 text-3xl font-bold tracking-tight">{c.title}</h3>
+                      <h3 className="mt-1 text-2xl font-bold tracking-tight">{c.title}</h3>
                       <p className="mt-3 max-w-md text-ink-soft">{c.body}</p>
                       <ul className="mt-5 grid gap-2 text-sm">
                         {c.points.map((p) => (
@@ -64,7 +64,7 @@ export function BuildStory() {
                   ))}
                 </div>
                 <div className="mt-6 flex items-center gap-4" aria-hidden>
-                  <div className="h-1 w-48 overflow-hidden rounded-full bg-line"><motion.div style={{ width: bar }} className="h-full bg-ink" /></div>
+                  <div className="h-1 w-48 overflow-hidden rounded-full bg-line"><motion.div style={{ width: bar }} className="h-full bg-gold" /></div>
                   <span className="text-xs font-semibold tabular-nums text-ink-soft">0{active + 1} / 0{CHAPTERS.length}</span>
                 </div>
               </div>
