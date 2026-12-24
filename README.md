@@ -1,52 +1,32 @@
-# Raja Lining Works: Studio Landing Page
+# Raja Lining Works — showroom site
 
-A full-screen, four-stage studio configurator: **Exterior Tone → Cabin & Kits → Craft Compare → Book Studio**.
-React 19 + Vite + TypeScript, plain CSS, and a small `requestAnimationFrame` engine. No animation or 3D libraries.
-
-The studio is enquiry-only: the site shows no prices anywhere.
+React 19 + Vite + strict TypeScript, Tailwind CSS v4, Three.js (`@react-three/fiber` + `drei`), Framer Motion, Supabase.
+**No prices or currency appear anywhere**; every path ends in a quote or callback request.
 
 ```bash
 npm install
-npm run dev       # http://localhost:5173
-npm run build     # type-check + production build → dist/
-npm run preview   # serve dist/
+npm run dev      # http://localhost:5173 (pass --port to change)
+npm run build    # tsc -b && vite build
 ```
-
-## Before launch
-
-1. **WhatsApp number:** `src/lib/brand.ts` → `STUDIO.whatsapp` is a placeholder.
-2. **Callback form → Supabase:** "Request Studio Callback" inserts into `website_enquiries` (`supabase/schema.sql`). Copy `.env.example` to `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, and set the same on your hosting provider. Without them the form points visitors to WhatsApp.
-3. **Your own photography:** see below. Check the craft claims in `PACKAGES[].pins` and `HOTSPOTS` against what the studio actually does.
-
-## Photographs
-
-`node scripts/fetch-real-photos.mjs` downloads and verifies everything in `public/images/rlw/` (the car cut-outs need Chrome; set `CHROME_PATH` if needed). **None of these pictures show the studio's own work.**
-
-| Files | Source |
-|---|---|
-| `car-side-*`, `car-top-*` | Supplied studio renders, cut out onto white (copper is colour-graded). |
-| `pkg-01`, `pkg-04`, `pkg-05`, `after-rlw` | Supplied cabin renders. |
-| `pkg-02`, `pkg-03`, `pkg-06`, `before-stock` | Photographs from Wikimedia Commons under Creative Commons licences. They show other makers' cars and logos. |
-
-The Creative Commons licences require attribution: the credit shown on screen and in `public/images/rlw/CREDITS.md` must stay while those pictures are used.
-
-To use a photo of the studio's own work, overwrite the file under the same name, then remove its entry from `src/lib/photo-credits.json` and from the fetch script (which would otherwise overwrite it). After replacing the before/after pair with a real job, update the labels in `src/studio/Compare.tsx`.
-
-## Controls
-
-Only the stage tabs and "Next Step" change stage. Mouse wheel, swipe and arrow keys move through the options inside the current stage (paint tone, package, comparison slider).
 
 ## Structure
-
 ```
 src/
-  App.tsx              stage and selection state
-  lib/brand.ts         paints, packages, WhatsApp link, phone rule, Supabase insert
-  studio/
-    engine.ts          rAF tweens, easing tables, latest-request-wins queue
-    stage.ts           camera, hub iris, circle reveals, wipes
-    geometry.ts        measurements of the side renders
-    Header / Scene / Compare / Finish
-    Credit.tsx         photo attribution
-    StudioImage.tsx    image with a photo fallback
+  components/        Navbar, Hero, Studio (3D configurator), BuildStory, BeforeAfter, Services (+drawer), EnquiryForm, Footer
+  components/three/  SeatCanvas, SeatModel (procedural seat), GlbSeat (.glb hook), textures
+  data/              configurator.ts (steps/materials/palettes), content.ts (services, chapters, before/after), photos.ts
+  lib/               supabase.ts, enquiry-context.tsx, scroll.ts
+public/images/rlw/   photographs (replace any file with the same name to swap it)
+supabase/            schema.sql (idempotent), verify.sql (column/RLS check)
 ```
+
+## Supabase
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Without them the form runs in **demo mode** (validates, shows the success state, saves nothing). Run `supabase/schema.sql` once, and `supabase/verify.sql` to check the table.
+The form inserts `customer_name, phone, car_model, car_segment, service_focus, status='new'`.
+
+## Using your own 3D seat
+Put a Draco-compressed `.glb` in `public/models/` and set `VITE_SEAT_GLB_URL=/models/seat.glb`. Materials named `leather`, `seat` or `stitch` are recoloured from the chosen palette. The canvas never captures page scroll (`enableZoom={false}`) and falls back to a photograph where WebGL is unavailable.
+
+## Photographs
+Real photography only (no illustrations). The car renders and two cabin renders were supplied; four photos come from Wikimedia Commons under CC licences, credited in the footer and `public/images/rlw/CREDITS.md`. None show RLW's own work: swap in your job photos under the same file names. `scripts/fetch-real-photos.mjs` re-downloads the Commons images.
+Before/after tabs 2 and 3 use a CSS "faded stock" filter on the finished photo and say so on the page.
