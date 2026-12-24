@@ -3,6 +3,14 @@ import { PHOTOS } from './photos'
 export const STUDIO = {
   name: 'Raja Lining Works',
   region: 'Tamil Nadu, India',
+  /** Where every enquiry goes: calls and WhatsApp. */
+  phone: '+91 98408 89145',
+  phoneE164: '+919840889145',
+  whatsapp: '919840889145',
+  area: 'Chennai',
+  directions: 'https://www.google.com/maps/dir/?api=1&destination=13.0409657,80.2647367',
+  mapEmbed:
+    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.916831309302!2d80.26473677554318!3d13.040965713352426!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52662de989a93f%3A0x2a8191b1b430de0e!2sRaja%20Lining%20Works!5e0!3m2!1sen!2sin!4v1798147868258!5m2!1sen!2sin',
   /** Leave empty until confirmed; the footer then asks visitors to request a callback instead. */
   hours: '',
 }

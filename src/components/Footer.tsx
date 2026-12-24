@@ -1,5 +1,6 @@
 import { NAV_LINKS, STUDIO } from '../data/content'
 import { PHOTO_CREDITS } from '../data/photos'
+import { telLink, whatsappLink } from '../lib/contact'
 import { scrollToId } from '../lib/scroll'
 import { Logo } from './Logo'
 
@@ -25,6 +26,7 @@ export function Footer() {
         <div>
           <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-gold">Workshop</h2>
           <p className="mt-3 text-[13px] text-chrome/70">{STUDIO.hours || 'Visit and workshop timings are shared when we call you back.'}</p>
+          <p className="mt-3 grid gap-1.5 text-[13px]"><a href={telLink} className="text-white transition hover:text-gold">{STUDIO.phone}</a><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="text-chrome/70 transition hover:text-gold">WhatsApp</a><a href={STUDIO.directions} target="_blank" rel="noopener noreferrer" className="text-chrome/70 transition hover:text-gold">Get directions</a></p>
           <button type="button" onClick={() => scrollToId('enquiry')} className="mt-3 text-sm font-semibold text-gold underline-offset-4 hover:underline">Book a callback</button>
         </div>
       </div>

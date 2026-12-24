@@ -1,7 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Loader2, Send, TriangleAlert } from 'lucide-react'
+import { Check, Loader2, MessageCircle, Phone, Send, TriangleAlert } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
+import { STUDIO } from '../data/content'
+import { telLink, whatsappLink } from '../lib/contact'
 import { useEnquiry } from '../lib/enquiry-context'
+import { LocationMap } from './LocationMap'
 import { isDemoMode, parseIndianPhone, saveEnquiry } from '../lib/supabase'
 
 const TIMES = ['Anytime', 'Morning (9am – 12pm)', 'Afternoon (12pm – 4pm)', 'Evening (4pm – 8pm)']
@@ -68,6 +71,11 @@ export function EnquiryForm() {
               <li key={t} className="flex gap-3"><Check size={16} className="mt-0.5 shrink-0 text-white" aria-hidden />{t}</li>
             ))}
           </ul>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <a href={telLink} data-testid="call-link" className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-[12px] font-semibold text-white transition hover:border-gold hover:bg-gold-soft"><Phone size={14} className="text-gold" aria-hidden /> {STUDIO.phone}</a>
+            <a href={whatsappLink({ name, phone, car: carModel, summary })} target="_blank" rel="noopener noreferrer" data-testid="whatsapp-link" className="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-[12px] font-semibold text-on-gold transition hover:bg-gold-hover"><MessageCircle size={14} aria-hidden /> WhatsApp us</a>
+          </div>
+          <div className="mt-5"><LocationMap /></div>
         </div>
 
         <div className={`relative rounded-[1.5rem] border bg-white p-4 text-ink shadow-[0_40px_100px_-50px_rgba(0,0,0,0.9)] transition-colors duration-500 md:p-6 ${flash ? 'border-gold ring-4 ring-gold/30' : 'border-white'}`}>
@@ -81,7 +89,9 @@ export function EnquiryForm() {
                   <h3 className="mt-5 text-2xl font-bold tracking-tight">Thank you, {name.trim().split(' ')[0]}.</h3>
                   <p className="mx-auto mt-2 max-w-sm text-ink-soft">{message}</p>
                   {isDemoMode && <p data-testid="demo-note" className="mx-auto mt-3 max-w-sm rounded-xl bg-mist px-3 py-2 text-xs text-ink-soft">Add your Supabase keys to .env.local to save leads.</p>}
-                  <button type="button" onClick={reset} className="mt-6 text-sm font-semibold text-ink underline-offset-4 hover:underline">Send another enquiry</button>
+                  <a href={whatsappLink({ name, phone, car: carModel, summary })} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-[13px] font-semibold text-on-gold transition hover:bg-gold-hover"><MessageCircle size={15} aria-hidden /> Message us on WhatsApp</a>
+                  <br />
+                  <button type="button" onClick={reset} className="mt-4 text-sm font-semibold text-ink underline-offset-4 hover:underline">Send another enquiry</button>
                 </div>
               </motion.div>
             ) : (
@@ -118,6 +128,7 @@ export function EnquiryForm() {
                 <button type="submit" disabled={status === 'sending'} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gold px-6 text-[13px] font-semibold text-on-gold transition hover:bg-gold-hover active:scale-[0.98] disabled:opacity-70">
                   {status === 'sending' ? <><Loader2 size={16} className="animate-spin" aria-hidden /> Sending…</> : <><Send size={16} aria-hidden /> Request Quote &amp; Callback</>}
                 </button>
+                <a href={whatsappLink({ name, phone, car: carModel, summary })} target="_blank" rel="noopener noreferrer" data-testid="form-whatsapp" className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line text-[13px] font-semibold text-ink transition hover:border-gold hover:text-ink"><MessageCircle size={15} aria-hidden /> Or send these details on WhatsApp</a>
               </motion.form>
             )}
           </AnimatePresence>
